@@ -9,8 +9,12 @@ adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard || true
+# эмулятор на CI медленный: прячем системные окна «не отвечает» и даём ему успокоиться
+adb shell settings put global hide_error_dialogs 1 || true
+sleep 25
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 
-shot() { sleep "${2:-3}"; adb exec-out screencap -p > "shots/$1.png"; }
+shot() { sleep "${2:-3}"; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; adb exec-out screencap -p > "shots/$1.png"; }
 alive() { adb shell pidof $PKG >/dev/null || echo "CRASH before $1" >> shots/crashes.txt; }
 go() { adb shell am start -W -n $ACT --es demo 1 ${1:+--es route "$1"} >/dev/null; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
