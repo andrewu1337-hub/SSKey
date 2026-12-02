@@ -136,7 +136,7 @@ public class SetupActivity extends BaseActivity {
         page();
         head("Мастер-пароль", "Главный ключ ко всему. Нужен при первом входе и при восстановлении с Google Диска. "
                 + "Каждый день будешь входить по PIN или отпечатку.\n\nЕго нельзя восстановить: запиши на бумаге и храни отдельно.");
-        EditText p1 = Ui.secretInput(this, "Мастер-пароль (от 10 символов)");
+        EditText p1 = Ui.secretInput(this, "Мастер-пароль (от 12 символов)");
         EditText p2 = Ui.secretInput(this, "Повтори мастер-пароль");
         box.addView(p1);
         LinearLayout meter = Ui.hbox(this);

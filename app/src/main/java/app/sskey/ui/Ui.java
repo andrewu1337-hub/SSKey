@@ -308,7 +308,8 @@ public final class Ui {
     public static EditText secretInput(Context c, String hint) {
         EditText e = input(c, hint, null);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        e.setTypeface(font(400));
+        noLearning(e);
         return e;
     }
 

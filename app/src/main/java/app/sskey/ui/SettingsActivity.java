@@ -232,7 +232,7 @@ public class SettingsActivity extends BaseActivity {
     private void changeMaster() {
         LinearLayout body = Ui.vbox(this);
         EditText cur = Ui.secretInput(this, "Текущий мастер-пароль");
-        EditText n1 = Ui.secretInput(this, "Новый (от 10 символов)");
+        EditText n1 = Ui.secretInput(this, "Новый (от 12 символов)");
         EditText n2 = Ui.secretInput(this, "Повтори новый");
         TextView err = Ui.text(this, "", 14, Th.danger);
         err.setPadding(Ui.dp(4), 0, 0, Ui.dp(10));
