@@ -21,7 +21,7 @@
         tools:targetApi="35">
 
         <activity
-            android:name=".ui.MainActivity"
+            android:name=".ui.MainActivity" android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
@@ -31,13 +31,13 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".ui.SetupActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".ui.LockActivity" android:exported="false" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".ui.CategoryActivity" android:exported="false"/>
-        <activity android:name=".ui.ItemActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".ui.DocViewerActivity" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"/>
-        <activity android:name=".ui.SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
-        <activity android:name=".ui.SearchActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ui.SetupActivity" android:screenOrientation="portrait" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ui.LockActivity" android:screenOrientation="portrait" android:exported="false" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ui.CategoryActivity" android:screenOrientation="portrait" android:exported="false"/>
+        <activity android:name=".ui.ItemActivity" android:screenOrientation="portrait" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ui.DocViewerActivity" android:screenOrientation="portrait" android:exported="false" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"/>
+        <activity android:name=".ui.SettingsActivity" android:screenOrientation="portrait" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".ui.SearchActivity" android:screenOrientation="portrait" android:exported="false" android:windowSoftInputMode="adjustResize"/>
 
         <provider
             android:name=".sys.TempProvider"
