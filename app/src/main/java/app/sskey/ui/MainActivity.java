@@ -176,7 +176,8 @@ public class MainActivity extends BaseActivity {
             Ui.fadeIn(tile, 30L * i);
         }
         for (int k = n % cols; k > 0 && k < cols; k++) {
-            LinearLayout.LayoutParams p = Ui.lp(0, 1, 1);
+            // пустышки тоже MATCH по высоте: иначе LinearLayout сжимает строку до 1px
+            LinearLayout.LayoutParams p = Ui.lp(0, Ui.MATCH, 1);
             p.leftMargin = gap;
             row.addView(new View(this), p);
         }
@@ -213,12 +214,12 @@ public class MainActivity extends BaseActivity {
         Ui.bg(t, Th.surface, compact ? 20 : 22);
         Ui.clip(t, compact ? 20 : 22);
         t.setMinimumHeight(Ui.dp(compact ? 104 : 118));
-        View deco = Icons.view(this, c.icon, color, compact ? 60 : 84);
+        View deco = Icons.view(this, c.icon, color, compact ? 70 : 84);
         deco.setAlpha(Th.dark ? 0.13f : 0.10f);
         deco.setRotation(-14);
         FrameLayout.LayoutParams dlp = Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.BOTTOM | Gravity.END);
-        dlp.rightMargin = -Ui.dp(compact ? 10 : 14);
-        dlp.bottomMargin = -Ui.dp(compact ? 10 : 14);
+        dlp.rightMargin = -Ui.dp(compact ? 14 : 14);
+        dlp.bottomMargin = -Ui.dp(compact ? 16 : 14);
         t.addView(deco, dlp);
 
         LinearLayout in = Ui.vbox(this);
