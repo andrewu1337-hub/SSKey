@@ -48,6 +48,9 @@ go widget; shot 21-widget 4; alive widget
 back
 go search; sleep 3; adb shell input text "fiat"; shot 22-search 3; alive search
 go lock; shot 23-lock 8; alive lock
+# неверный PIN, потом верный 1234 (проверка входа по PIN через ключ в Keystore)
+for xy in "810 1675" "810 1675" "810 1675" "810 1675"; do adb shell input tap $xy; sleep 0.4; done; shot 23a-wrong-pin 4
+for xy in "270 943" "540 943" "810 943" "270 1188"; do adb shell input tap $xy; sleep 0.4; done; shot 23b-unlocked 8; alive pin
 go light; shot 24-light-main 12; alive light
 go cat:cards; shot 25-light-cards 6
 go item:demo_fiat; shot 26-light-fiat 4
