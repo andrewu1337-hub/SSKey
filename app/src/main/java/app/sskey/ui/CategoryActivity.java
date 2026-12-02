@@ -173,7 +173,7 @@ public class CategoryActivity extends BaseActivity {
                 ib.addView(Ui.icon(this, R.drawable.ic_note, Th.text, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
                 Vault.Block n = it.first(Vault.B_NOTE);
                 List<String> lines = n == null ? new ArrayList<>() : RichText.lines(n.text);
-                sub = lines.isEmpty() ? DateFormat.format("d MMM yyyy", it.updated).toString() : lines.get(0);
+                sub = lines.isEmpty() ? Ui.date(it.updated, false) : lines.get(0);
                 break;
             }
             default: {
@@ -394,7 +394,7 @@ public class CategoryActivity extends BaseActivity {
                         if (!Session.unlocked()) return;
                         Vault v = Session.vault();
                         Vault.Item it = v.newItem(cat);
-                        it.title = files ? b.name : "Фото " + DateFormat.format("d MMM yyyy, HH:mm", System.currentTimeMillis());
+                        it.title = files ? b.name : "Фото " + Ui.date(System.currentTimeMillis(), true);
                         it.blocks.add(b);
                         v.items.add(it);
                     });

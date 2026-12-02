@@ -97,20 +97,22 @@ public abstract class BaseActivity extends Activity implements Session.LockListe
     }
 
     protected void requireUnlock() {
-        if (LockActivity.showing) return;
+        // экран замка уже открыт или только что запрошен — второй не нужен
+        if (LockActivity.alive > 0 || System.currentTimeMillis() - LockActivity.requestedAt < 1500) return;
         if (!VaultStore.exists(this)) {
             startActivity(new Intent(this, SetupActivity.class));
             overridePendingTransition(0, 0);
             finish();
             return;
         }
-        LockActivity.showing = true;
+        LockActivity.requestedAt = System.currentTimeMillis();
         startActivity(new Intent(this, LockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION));
     }
 
     @Override
     public void onVaultLocked() {
         runOnUiThread(() -> {
+            Sheet.dismissAll();
             if (isFinishing() || isDestroyed()) return;
             if (finishOnLock()) {
                 finish();

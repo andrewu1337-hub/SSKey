@@ -21,7 +21,9 @@ import app.sskey.core.VaultStore;
  */
 public class LockActivity extends BaseActivity {
 
-    public static boolean showing;
+    /** Сколько экранов замка (режим входа) сейчас живо, и когда последний раз его просили открыть. */
+    public static int alive;
+    public static long requestedAt;
     public static final String MODE = "mode";
 
     private LinearLayout box;
@@ -29,6 +31,7 @@ public class LockActivity extends BaseActivity {
     private PinPad pad;
     private boolean setPinMode, bioAsked;
     private char[] firstPin;
+    private boolean countsAlive;
 
     @Override
     protected boolean needsUnlock() {
@@ -44,7 +47,8 @@ public class LockActivity extends BaseActivity {
     protected void onCreate(Bundle b) {
         setPinMode = "setpin".equals(getIntent().getStringExtra(MODE));
         super.onCreate(b);
-        if (!setPinMode) showing = true;
+        if (!setPinMode) alive++;
+        countsAlive = !setPinMode;
         if (setPinMode) showSetPin("Новый PIN");
         else if (VaultStore.hasPin(this)) showPin(null);
         else showMaster("Введи мастер-пароль");
@@ -203,7 +207,6 @@ public class LockActivity extends BaseActivity {
     }
 
     private void done() {
-        showing = false;
         finish();
         overridePendingTransition(0, R.anim.fade_out);
     }
@@ -289,7 +292,8 @@ public class LockActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
-        if (!setPinMode || !getIntent().getBooleanExtra("fromSettings", false)) showing = false;
+        if (countsAlive) alive = Math.max(0, alive - 1);
+        requestedAt = 0;
         Crypto.wipe(firstPin);
         super.onDestroy();
     }

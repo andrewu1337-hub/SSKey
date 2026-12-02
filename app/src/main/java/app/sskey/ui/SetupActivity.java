@@ -55,6 +55,7 @@ public class SetupActivity extends BaseActivity {
         }
         welcome();
         if (getIntent().getBooleanExtra("restore", false)) openRestorePicker();
+        if (BuildConfig.DEBUG && "master".equals(getIntent().getStringExtra("setup"))) stepMaster();
     }
 
     private void openRestorePicker() {

@@ -30,7 +30,6 @@ public class BankCardView extends View {
 
     public BankCardView(Context c) {
         super(c);
-        setLayerType(LAYER_TYPE_HARDWARE, null);
     }
 
     public void set(Vault.Item it, boolean reveal) {

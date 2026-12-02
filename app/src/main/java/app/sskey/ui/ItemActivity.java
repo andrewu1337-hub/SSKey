@@ -137,7 +137,7 @@ public class ItemActivity extends BaseActivity {
                 col.addView(Ui.button(this, "Удалить запись", Ui.DANGER, this::deleteItem));
             }
         } else {
-            TextView meta = Ui.text(this, "Изменено " + DateFormat.format("d MMMM yyyy, HH:mm", item.updated), 12, Th.text3);
+            TextView meta = Ui.text(this, "Изменено " + Ui.date(item.updated, true), 12, Th.text3);
             meta.setGravity(Gravity.CENTER);
             meta.setPadding(0, Ui.dp(24), 0, 0);
             col.addView(meta);
@@ -280,7 +280,9 @@ public class ItemActivity extends BaseActivity {
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, Ui.dp(14), 0, Ui.dp(2));
         h.addView(t);
-        h.addView(Ui.text(this, Icons.vehicleName(vt) + (item.get("year").isEmpty() ? "" : " · " + item.get("year")), 15, Th.text2));
+        TextView vs = Ui.text(this, Icons.vehicleName(vt) + (item.get("year").isEmpty() ? "" : " · " + item.get("year")), 15, Th.text2);
+        vs.setGravity(Gravity.CENTER);
+        h.addView(vs);
         if (!item.get("plate").isEmpty() || !item.get("cc").isEmpty()) {
             LinearLayout pr = Ui.hbox(this);
             pr.setGravity(Gravity.CENTER);

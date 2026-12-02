@@ -456,6 +456,12 @@ public final class Ui {
         return String.format(java.util.Locale.ROOT, "%.1f МБ", bytes / 1048576.0);
     }
 
+    private static final java.util.Locale RU = new java.util.Locale("ru");
+
+    public static String date(long t, boolean withTime) {
+        return new java.text.SimpleDateFormat(withTime ? "d MMMM yyyy, HH:mm" : "d MMMM yyyy", RU).format(new java.util.Date(t));
+    }
+
     public static String plural(int n, String one, String few, String many) {
         int m10 = n % 10, m100 = n % 100;
         if (m10 == 1 && m100 != 11) return n + " " + one;

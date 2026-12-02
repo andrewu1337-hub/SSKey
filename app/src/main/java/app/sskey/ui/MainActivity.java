@@ -45,7 +45,9 @@ public class MainActivity extends BaseActivity {
             if (BuildConfig.DEBUG && Demo.wants(getIntent())) {
                 startActivity(new Intent(this, SetupActivity.class).putExtras(getIntent()));
             } else {
-                startActivity(new Intent(this, SetupActivity.class));
+                Intent si = new Intent(this, SetupActivity.class);
+                if (BuildConfig.DEBUG && getIntent().hasExtra("setup")) si.putExtras(getIntent());
+                startActivity(si);
             }
             finish();
         }

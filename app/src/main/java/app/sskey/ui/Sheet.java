@@ -47,6 +47,19 @@ public final class Sheet {
         }
     }
 
+    private static final java.util.List<Dialog> open = new java.util.ArrayList<>();
+
+    /** Закрыть все открытые панели (при блокировке — чтобы на экране ничего не осталось). */
+    public static void dismissAll() {
+        for (Dialog d : new java.util.ArrayList<>(open)) {
+            try {
+                d.dismiss();
+            } catch (Exception ignored) {
+            }
+        }
+        open.clear();
+    }
+
     public static void secure(Window w) {
         if (!BuildConfig.ALLOW_SCREENSHOTS) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
@@ -110,6 +123,8 @@ public final class Sheet {
                 }
             });
         }
+        open.add(d);
+        d.setOnDismissListener(x -> open.remove(d));
         d.show();
         return d;
     }
