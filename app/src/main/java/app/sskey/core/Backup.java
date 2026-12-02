@@ -39,7 +39,9 @@ public final class Backup {
     static final byte[] MAGIC = "SSKEYBK1".getBytes(StandardCharsets.US_ASCII);
     static final int T_END = 0, T_DATA = 1, T_BLOB = 2, T_MANIFEST = 3;
     static final byte[] AAD_MANIFEST = Crypto.ascii("sskey:manifest:v1");
-    static final int MAX_ENTRY = 300 * 1024 * 1024;
+    static final int MAX_ENTRY = 110 * 1024 * 1024;        // одна запись — не больше вложения + запас
+    static final long MAX_TOTAL = 3L * 1024 * 1024 * 1024;  // весь файл копии — до 3 ГБ
+    static final int MAX_ENTRIES = 20000;                   // записей в файле
 
     public static class BadFile extends Exception {
         public BadFile(String m) { super(m); }
@@ -208,15 +210,21 @@ public final class Backup {
             byte[] data = null;
             Set<String> blobs = new HashSet<>();
             JSONObject man = null;
+            long total = 0;
+            int count = 0;
             while (true) {
                 int t = in.readUnsignedByte();
                 if (t == T_END) break;
+                if (++count > MAX_ENTRIES) throw new BadFile("В файле копии слишком много записей");
                 String id = in.readUTF();
                 int len = in.readInt();
                 if (len < 0 || len > MAX_ENTRY) throw new BadFile("Файл копии повреждён");
+                total += len;
+                if (total > MAX_TOTAL) throw new BadFile("Файл копии слишком большой");
                 byte[] b = new byte[len];
                 in.readFully(b);
                 if (t == T_DATA) {
+                    if (data != null) throw new BadFile("Файл копии повреждён"); // дубль основной записи
                     Crypto.wipe(Crypto.open(dek, b, VaultStore.AAD_DATA));
                     data = b;
                 } else if (t == T_BLOB) {
@@ -226,6 +234,7 @@ public final class Backup {
                     VaultStore.writeAtomic(new File(tmpBlobs, id + ".bin"), b);
                     blobs.add(id);
                 } else if (t == T_MANIFEST) {
+                    if (man != null) throw new BadFile("Файл копии повреждён"); // дубль манифеста
                     man = new JSONObject(new String(Crypto.open(dek, b, AAD_MANIFEST), StandardCharsets.UTF_8));
                 } else {
                     throw new BadFile("Файл копии повреждён");

@@ -67,6 +67,22 @@ public final class Session {
         }
     }
 
+    /** Стирает буфер обмена, если там, возможно, лежит скопированный из SSKey секрет. */
+    static void clearClipboard(Context c) {
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) c.getApplicationContext()
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null || !cm.hasPrimaryClip()) return;
+            android.content.ClipDescription d = cm.getPrimaryClipDescription();
+            // только наш секрет (помечен как чувствительный), чужой буфер не трогаем
+            boolean ours = d != null && "SSKey".contentEquals(d.getLabel() == null ? "" : d.getLabel());
+            boolean sensitive = d != null && android.os.Build.VERSION.SDK_INT >= 33
+                    && d.getExtras() != null && d.getExtras().getBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE);
+            if (ours || sensitive) cm.clearPrimaryClip();
+        } catch (Exception ignored) {
+        }
+    }
+
     public static void lock(Context c) {
         List<LockListener> ls;
         byte[] copy;
@@ -79,6 +95,7 @@ public final class Session {
             ls = new ArrayList<>(listeners);
         }
         if (copy != null) Backup.flushPending(c, copy);
+        clearClipboard(c);
         app.sskey.ui.Images.clearCache();
         app.sskey.sys.TempFiles.clean(c);
         for (LockListener l : ls) {

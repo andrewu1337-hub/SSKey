@@ -178,41 +178,54 @@ public class SetupActivity extends BaseActivity {
         box.addView(Ui.grow(this), Ui.lp(1, 0, 1));
         final TextView[] next = new TextView[1];
         next[0] = Ui.button(this, "Дальше", Ui.PRIMARY, () -> {
-            if (strength(p1.getText()) == 0) {
+            int st = strength(p1.getText());
+            if (st == 0) {
                 err.setText("Минимум 4 символа");
                 Ui.shake(p1);
                 return;
             }
-            if (!p1.getText().toString().equals(p2.getText().toString())) {
+            if (!Ui.sameText(p1, p2)) {
                 err.setText("Пароли не совпадают");
                 Ui.shake(p2);
                 return;
             }
-            char[] m = new char[p1.length()];
-            p1.getText().getChars(0, m.length, m, 0);
-            p1.getText().clear();
-            p2.getText().clear();
-            Ui.hideKeyboard(p1);
-            next[0].setEnabled(false);
-            next[0].setText("Создаю ключ шифрования…");
-            Session.WORK.execute(() -> {
-                try {
-                    byte[] dek = VaultStore.create(this, m, Vault.createDefault().toJson());
-                    Session.open(this, dek);
-                    runOnUiThread(this::stepPin);
-                } catch (Exception e) {
-                    runOnUiThread(() -> {
-                        err.setText("Ошибка: " + e.getMessage());
-                        next[0].setEnabled(true);
-                        next[0].setText("Дальше");
-                    });
-                } finally {
-                    Crypto.wipe(m);
-                }
-            });
+            Runnable create = () -> {
+                char[] m = Ui.chars(p1);
+                app.sskey.Prefs.weakMaster(this, st <= 1);
+                p1.getText().clear();
+                p2.getText().clear();
+                Ui.hideKeyboard(p1);
+                next[0].setEnabled(false);
+                next[0].setText("Создаю ключ шифрования…");
+                Session.WORK.execute(() -> {
+                    try {
+                        byte[] dek = VaultStore.create(this, m, Vault.createDefault().toJson());
+                        Session.open(this, dek);
+                        runOnUiThread(this::stepPin);
+                    } catch (Exception e) {
+                        runOnUiThread(() -> {
+                            err.setText("Ошибка: " + e.getMessage());
+                            next[0].setEnabled(true);
+                            next[0].setText("Дальше");
+                        });
+                    } finally {
+                        Crypto.wipe(m);
+                    }
+                });
+            };
+            if (st == 1) weakMasterConfirm(create);
+            else create.run();
         });
         box.addView(next[0]);
         Ui.showKeyboard(p1);
+    }
+
+    /** Жёсткое подтверждение, если мастер-пароль слабый. */
+    void weakMasterConfirm(Runnable yes) {
+        Sheet.confirm(this, "Слабый мастер-пароль",
+                "Короткий пароль можно подобрать, если файл копии с Google Диска попадёт чужим. "
+                        + "Это главный ключ ко всему — его стоит сделать длиннее (12+ символов или 4 слова). Всё равно использовать?",
+                "Использовать такой", true, yes);
     }
 
     // ---------- 2. PIN ----------

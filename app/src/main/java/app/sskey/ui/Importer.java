@@ -30,6 +30,7 @@ public final class Importer {
     private Importer() {}
 
     public static final long MAX_FILE = 100L * 1024 * 1024;
+    static final int REQ_OPEN_EXTERNAL = 90;
 
     private static File pendingCamera;
 
@@ -244,8 +245,14 @@ public final class Importer {
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 a.runOnUiThread(() -> {
                     try {
-                        Session.suspendAutoLock(5 * 60_000L);
-                        a.startActivity(Intent.createChooser(i, b.name));
+                        Intent chooser = Intent.createChooser(i, b.name);
+                        // launchForResult: когда вернёшься в SSKey, автоблокировка снова включится
+                        // (иначе приложение осталось бы разблокированным на все 5 минут)
+                        if (a instanceof BaseActivity) ((BaseActivity) a).launchForResult(chooser, REQ_OPEN_EXTERNAL);
+                        else {
+                            Session.suspendAutoLock(5 * 60_000L);
+                            a.startActivity(chooser);
+                        }
                     } catch (Exception e) {
                         Ui.toast(a, "Нет приложения, чтобы открыть этот файл");
                     }

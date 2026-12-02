@@ -64,6 +64,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
-        if (level >= TRIM_MEMORY_UI_HIDDEN) app.sskey.ui.Images.trim();
+        // приложение ушло в фон — освобождаем расшифрованные картинки из памяти полностью
+        if (level >= TRIM_MEMORY_UI_HIDDEN) app.sskey.ui.Images.clearCache();
+        else if (level >= TRIM_MEMORY_RUNNING_LOW) app.sskey.ui.Images.trim();
     }
 }

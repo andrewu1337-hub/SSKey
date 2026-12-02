@@ -73,4 +73,8 @@ public final class Prefs {
     /** "finger" — только отпечаток, "any" — системное окно (отпечаток или лицо). */
     public static String bioMode(Context c) { return p(c).getString("bio_mode", "finger"); }
     public static void bioMode(Context c, String v) { p(c).edit().putString("bio_mode", v).apply(); }
+
+    /** Короткий/слабый мастер-пароль — чтобы предупреждать на экране копии. Флаг, не сам пароль. */
+    public static boolean weakMaster(Context c) { return p(c).getBoolean("weak_master", false); }
+    public static void weakMaster(Context c, boolean v) { p(c).edit().putBoolean("weak_master", v).apply(); }
 }

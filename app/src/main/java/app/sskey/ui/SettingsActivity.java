@@ -303,6 +303,14 @@ public class SettingsActivity extends BaseActivity {
                             startActivity(new Intent(this, SetupActivity.class).putExtra("restore", true));
                         }));
         col.addView(Ui.group(this, where, autoRow, now, restore));
+        if (Prefs.weakMaster(this)) {
+            TextView warn = Ui.text(this, "⚠ Мастер-пароль короткий. Копию в облаке можно подобрать — "
+                    + "смени его на длиннее (12+ символов или 4 слова).", 13, Th.danger);
+            warn.setPadding(Ui.dp(6), Ui.dp(8), Ui.dp(6), 0);
+            warn.setClickable(true);
+            warn.setOnClickListener(x -> changeMaster());
+            col.addView(warn);
+        }
         TextView note = Ui.text(this, "Копия зашифрована мастер-паролем. Google или кто-то с доступом к твоему Диску "
                 + "увидит только набор случайных байтов.", 13, Th.text3);
         note.setPadding(Ui.dp(6), Ui.dp(8), Ui.dp(6), 0);
@@ -408,18 +416,31 @@ public class SettingsActivity extends BaseActivity {
         final Dialog[] dd = new Dialog[1];
         final TextView[] btn = new TextView[1];
         btn[0] = Ui.button(this, "Сменить", Ui.PRIMARY, () -> {
-            if (SetupActivity.strength(n1.getText()) == 0) {
+            int st = SetupActivity.strength(n1.getText());
+            if (st == 0) {
                 err.setText("Новый пароль: минимум 4 символа");
                 return;
             }
-            if (!n1.getText().toString().equals(n2.getText().toString())) {
+            if (!Ui.sameText(n1, n2)) {
                 err.setText("Новые пароли не совпадают");
                 return;
             }
-            char[] c = new char[cur.length()];
-            cur.getText().getChars(0, c.length, c, 0);
-            char[] n = new char[n1.length()];
-            n1.getText().getChars(0, n.length, n, 0);
+            Runnable go = () -> doChangeMaster(cur, n1, err, btn, dd);
+            if (st == 1) Sheet.confirm(this, "Слабый мастер-пароль",
+                    "Короткий пароль можно подобрать, если файл копии попадёт чужим. Всё равно поставить?",
+                    "Поставить такой", true, go);
+            else go.run();
+        });
+        body.addView(btn[0]);
+        dd[0] = Sheet.show(this, "Мастер-пароль", body);
+        Ui.showKeyboard(cur);
+    }
+
+    private void doChangeMaster(EditText cur, EditText n1, TextView err, TextView[] btn, Dialog[] dd) {
+        {
+            char[] c = Ui.chars(cur);
+            char[] n = Ui.chars(n1);
+            boolean weak = SetupActivity.strength(n1.getText()) <= 1;
             btn[0].setEnabled(false);
             btn[0].setText("Меняю…");
             Session.WORK.execute(() -> {
@@ -429,10 +450,12 @@ public class SettingsActivity extends BaseActivity {
                     k = Session.keyCopy();
                     if (!Crypto.equal(check, k)) throw new VaultStore.WrongSecret();
                     VaultStore.changeMaster(this, k, n);
+                    Prefs.weakMaster(this, weak);
                     runOnUiThread(() -> {
                         dd[0].dismiss();
                         Ui.toast(this, "Мастер-пароль изменён");
                         Backup.scheduleAuto(this);
+                        build();
                     });
                 } catch (VaultStore.WrongSecret e) {
                     runOnUiThread(() -> {
@@ -453,10 +476,7 @@ public class SettingsActivity extends BaseActivity {
                     Crypto.wipe(check);
                 }
             });
-        });
-        body.addView(btn[0]);
-        dd[0] = Sheet.show(this, "Мастер-пароль", body);
-        Ui.showKeyboard(cur);
+        }
     }
 
     private void howItWorks() {

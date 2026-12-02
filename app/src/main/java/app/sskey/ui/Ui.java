@@ -316,6 +316,23 @@ public final class Ui {
         return g;
     }
 
+    /** Текст поля как char[] (чтобы не создавать неизменяемую String с паролем в памяти). */
+    public static char[] chars(EditText e) {
+        int n = e.length();
+        char[] c = new char[n];
+        if (n > 0) e.getText().getChars(0, n, c, 0);
+        return c;
+    }
+
+    /** Совпадают ли два поля — посимвольно, без .toString() (пароль не оседает в куче строкой). */
+    public static boolean sameText(EditText a, EditText b) {
+        CharSequence x = a.getText(), y = b.getText();
+        if (x.length() != y.length()) return false;
+        int r = 0;
+        for (int i = 0; i < x.length(); i++) r |= x.charAt(i) ^ y.charAt(i);
+        return r == 0;
+    }
+
     public static EditText secretInput(Context c, String hint) {
         EditText e = input(c, hint, null);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);

@@ -510,7 +510,9 @@ public class ItemActivity extends BaseActivity {
                     sideBlock = null;
                     Importer.pickImages(this, REQ_SCAN + 100, true);
                 }));
-                TextView h = Ui.text(this, "Сканер сам найдёт края, обрежет и выровняет свет и контраст.", 13, Th.text3);
+                TextView h = Ui.text(this, "Сканер сам найдёт края, обрежет и выровняет свет и контраст. "
+                        + "Он работает через сервисы Google на телефоне; для полной приватности выбери «из галереи» "
+                        + "(обработка целиком внутри SSKey).", 13, Th.text3);
                 h.setPadding(Ui.dp(4), Ui.dp(8), 0, Ui.dp(8));
                 col.addView(h);
             } else {

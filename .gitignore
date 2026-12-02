@@ -2,6 +2,9 @@
 build/
 app/build/
 local.properties
+
+# Ключ подписи — только в зашифрованном виде (app/signing/*.enc). Открытый ключ в репозиторий не кладём.
+keys/
 *.iml
 .idea/
 captures/

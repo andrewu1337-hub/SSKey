@@ -114,17 +114,30 @@ public final class VaultStore {
 
     // ---------- мастер-пароль ----------
 
+    /**
+     * Стоимость Argon2 для мастер-пароля зависит от его длины: короткий пароль
+     * получает больше памяти и проходов, чтобы перебор файла копии обходился дороже.
+     * {mem(КиБ), iterations, parallelism}.
+     */
+    public static int[] masterParams(int len) {
+        if (len < 6) return new int[]{262144, 6, 1};   // 256 МиБ, 6 проходов
+        if (len < 8) return new int[]{131072, 5, 1};   // 128 МиБ
+        if (len < 12) return new int[]{98304, 4, 1};   // 96 МиБ
+        return new int[]{M_MEM, M_IT, M_PAR};          // 64 МиБ, 4 прохода
+    }
+
     static JSONObject masterSection(byte[] dek, char[] master) throws GeneralSecurityException, JSONException {
         byte[] salt = Crypto.random(16);
+        int[] pr = masterParams(master.length);
         byte[] pw = Crypto.utf8(master);
-        byte[] kek = Crypto.argon2id(pw, salt, M_MEM, M_IT, M_PAR);
+        byte[] kek = Crypto.argon2id(pw, salt, pr[0], pr[1], pr[2]);
         Crypto.wipe(pw);
         try {
             JSONObject m = new JSONObject();
             m.put("salt", b64(salt));
-            m.put("mem", M_MEM);
-            m.put("it", M_IT);
-            m.put("par", M_PAR);
+            m.put("mem", pr[0]);
+            m.put("it", pr[1]);
+            m.put("par", pr[2]);
             m.put("wrap", b64(Crypto.seal(kek, dek, AAD_M)));
             return m;
         } finally {
@@ -135,8 +148,9 @@ public final class VaultStore {
     /** Достаёт DEK из раздела мастер-пароля. */
     static byte[] openMaster(JSONObject m, char[] master) throws WrongSecret, JSONException, GeneralSecurityException {
         int mem = m.getInt("mem"), it = m.getInt("it"), par = m.getInt("par");
-        // Защита от подменённого заголовка с огромными параметрами (DoS) или слишком слабыми
-        if (mem < 8192 || mem > 1048576 || it < 1 || it > 64 || par < 1 || par > 16)
+        // Защита от подменённого заголовка с огромными параметрами (DoS по памяти) или слишком слабыми.
+        // Верхний предел памяти — 256 МиБ: столько использует самый дорогой режим для короткого пароля.
+        if (mem < 8192 || mem > 262144 || it < 1 || it > 16 || par < 1 || par > 4)
             throw new WrongSecret();
         byte[] pw = Crypto.utf8(master);
         byte[] kek = Crypto.argon2id(pw, unb64(m.getString("salt")), mem, it, par);

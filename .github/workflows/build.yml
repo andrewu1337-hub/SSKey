@@ -27,10 +27,25 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      - name: Расшифровать ключ подписи
+        env:
+          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          if [ -z "$SIGNING_PASSPHRASE" ]; then
+            echo "::error::Не задан секрет SIGNING_PASSPHRASE (Settings -> Secrets and variables -> Actions)."; exit 1
+          fi
+          mkdir -p keys
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/signing/sskey.jks.enc -out keys/sskey.jks -pass "pass:$SIGNING_PASSPHRASE"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in app/signing/keystore.properties.enc -out keys/keystore.properties -pass "pass:$SIGNING_PASSPHRASE"
+
       - name: Тесты и сборка
         run: |
           set -o pipefail
           gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Убрать расшифрованный ключ
+        if: always()
+        run: rm -rf keys
 
       - name: Проверка релиза (разрешения, нет отладочного кода)
         if: success()
