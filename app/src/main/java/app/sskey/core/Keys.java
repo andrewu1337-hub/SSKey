@@ -87,7 +87,46 @@ public final class Keys {
         return g.generateKey();
     }
 
-    // ---------- PIN: внешний слой поверх Argon2(PIN) ----------
+    // ---------- PIN: каждая попытка проходит через ключ в защищённом чипе ----------
+
+    static final String PIN_MAC_ALIAS = "sskey.pinmac.v1";
+
+    /**
+     * HMAC от Argon2(PIN) ключом, который не покидает чип телефона.
+     * Из-за этого подбирать PIN можно только на самом телефоне (разблокированном), а не на мощном компьютере.
+     */
+    static byte[] pinMac(byte[] data, boolean fresh) throws GeneralSecurityException {
+        KeyStore k = ks();
+        if (fresh || !k.containsAlias(PIN_MAC_ALIAS)) {
+            if (!fresh) throw new GeneralSecurityException("no pin key");
+            delete(PIN_MAC_ALIAS);
+            SecretKey key;
+            try {
+                key = genMac(true);
+            } catch (Exception e) {
+                key = genMac(false);
+            }
+            return mac(key, data);
+        }
+        return mac((SecretKey) k.getKey(PIN_MAC_ALIAS, null), data);
+    }
+
+    private static SecretKey genMac(boolean strongBox) throws GeneralSecurityException {
+        KeyGenParameterSpec.Builder b = new KeyGenParameterSpec.Builder(PIN_MAC_ALIAS, KeyProperties.PURPOSE_SIGN);
+        if (deviceSecure) b.setUnlockedDeviceRequired(true);
+        if (strongBox) b.setIsStrongBoxBacked(true);
+        KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore");
+        g.init(b.build());
+        return g.generateKey();
+    }
+
+    private static byte[] mac(SecretKey key, byte[] data) throws GeneralSecurityException {
+        javax.crypto.Mac m = javax.crypto.Mac.getInstance("HmacSHA256");
+        m.init(key);
+        return m.doFinal(data);
+    }
+
+    // ---------- (старый вариант: внешний слой AES) ----------
 
     /** Шифрует данные ключом PIN-слоя (создаёт ключ, если его нет). Результат: iv(12) || ct. */
     static byte[] pinWrap(byte[] data, boolean fresh) throws GeneralSecurityException {

@@ -176,26 +176,42 @@ public final class VaultStore {
 
     // ---------- PIN ----------
 
+    /** Ключ для PIN: SHA-256( Argon2(PIN) || HMAC_чипа(Argon2(PIN)) ). */
+    static byte[] pinKek(char[] pin, byte[] salt, int mem, int it, int par, boolean fresh) throws Exception {
+        byte[] pb = Crypto.utf8(pin);
+        byte[] a = Crypto.argon2id(pb, salt, mem, it, par);
+        Crypto.wipe(pb);
+        byte[] m = null;
+        try {
+            m = Keys.pinMac(a, fresh);
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            md.update(a);
+            md.update(m);
+            return md.digest();
+        } finally {
+            Crypto.wipe(a);
+            Crypto.wipe(m);
+        }
+    }
+
     public static void setPin(Context c, byte[] dek, char[] pin) throws Exception {
         byte[] salt = Crypto.random(16);
-        byte[] pb = Crypto.utf8(pin);
-        byte[] kek = Crypto.argon2id(pb, salt, P_MEM, P_IT, P_PAR);
-        Crypto.wipe(pb);
+        byte[] kek = pinKek(pin, salt, P_MEM, P_IT, P_PAR, true);
         byte[] inner;
         try {
             inner = Crypto.seal(kek, dek, AAD_P);
         } finally {
             Crypto.wipe(kek);
         }
-        byte[] outer = Keys.pinWrap(inner, true);
         JSONObject p = new JSONObject();
+        p.put("v", 2);
         p.put("salt", b64(salt));
         p.put("mem", P_MEM);
         p.put("it", P_IT);
         p.put("par", P_PAR);
         p.put("len", pin.length);
         p.put("fails", 0);
-        p.put("wrap", b64(outer));
+        p.put("wrap", b64(inner));
         JSONObject h = readHeader(c);
         h.put("p", p);
         writeHeader(c, h);
@@ -233,6 +249,7 @@ public final class VaultStore {
         } catch (Exception ignored) {
         }
         Keys.delete(Keys.PIN_ALIAS);
+        Keys.delete(Keys.PIN_MAC_ALIAS);
     }
 
     public static synchronized byte[] unlockPin(Context c, char[] pin) throws Exception {
@@ -248,19 +265,16 @@ public final class VaultStore {
         p.put("fails", fails + 1);
         writeHeader(c, h);
 
-        byte[] inner;
+        byte[] kek;
         try {
-            inner = Keys.pinUnwrap(unb64(p.getString("wrap")));
+            kek = pinKek(pin, unb64(p.getString("salt")), p.getInt("mem"), p.getInt("it"), p.getInt("par"), false);
         } catch (GeneralSecurityException e) {
-            // Ключ Keystore пропал (переустановка, перенос) — PIN больше не работает
+            // Ключа в чипе нет (переустановка, перенос) — PIN больше не работает
             removePin(c);
             throw new PinLocked();
         }
-        byte[] pb = Crypto.utf8(pin);
-        byte[] kek = Crypto.argon2id(pb, unb64(p.getString("salt")), p.getInt("mem"), p.getInt("it"), p.getInt("par"));
-        Crypto.wipe(pb);
         try {
-            byte[] dek = Crypto.open(kek, inner, AAD_P);
+            byte[] dek = Crypto.open(kek, unb64(p.getString("wrap")), AAD_P);
             p.put("fails", 0);
             writeHeader(c, h);
             return dek;
@@ -272,7 +286,6 @@ public final class VaultStore {
             throw new WrongSecret();
         } finally {
             Crypto.wipe(kek);
-            Crypto.wipe(inner);
         }
     }
 
@@ -373,6 +386,7 @@ public final class VaultStore {
         File d = new File(c.getFilesDir(), "vault");
         deleteTree(d);
         Keys.delete(Keys.PIN_ALIAS);
+        Keys.delete(Keys.PIN_MAC_ALIAS);
         Keys.delete(Keys.BIO_ALIAS);
     }
 

@@ -46,11 +46,6 @@ public abstract class BaseActivity extends Activity implements Session.LockListe
             if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
         }
         getWindow().setDecorFitsSystemWindows(false);
-        WindowInsetsController ic = getWindow().getInsetsController();
-        if (ic != null) {
-            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            ic.setSystemBarsAppearance(Th.dark ? 0 : light, light);
-        }
         root = new FrameLayout(this);
         root.setBackgroundColor(Th.bg);
         root.setOnApplyWindowInsetsListener((v, ins) -> {
@@ -60,6 +55,11 @@ public abstract class BaseActivity extends Activity implements Session.LockListe
             return ins;
         });
         setContentView(root);
+        WindowInsetsController ic = getWindow().getInsetsController();
+        if (ic != null) {
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            ic.setSystemBarsAppearance(Th.dark ? 0 : light, light);
+        }
         Session.addListener(this);
     }
 
