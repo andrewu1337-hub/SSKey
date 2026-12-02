@@ -64,6 +64,9 @@ public class MainActivity extends BaseActivity {
         if (i == null) return;
         if (i.hasExtra("openKind")) pendingKind = i.getStringExtra("openKind");
         if (BuildConfig.DEBUG && i.hasExtra("route")) pendingRoute = i.getStringExtra("route");
+        // забираем один раз: при пересоздании экрана (смена темы) не повторяем переход
+        i.removeExtra("openKind");
+        i.removeExtra("route");
     }
 
     @Override
