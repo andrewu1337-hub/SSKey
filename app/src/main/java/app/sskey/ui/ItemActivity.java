@@ -156,7 +156,7 @@ public class ItemActivity extends BaseActivity {
         EditText e = Ui.input(this, hint, val);
         if (type != 0) e.setInputType(type);
         else e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        Ui.noLearning(e);
         e.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
@@ -655,6 +655,7 @@ public class ItemActivity extends BaseActivity {
                     e.setBackground(null);
                     e.setGravity(Gravity.CENTER);
                     e.setSingleLine(true);
+                    Ui.noLearning(e);
                     e.addTextChangedListener(new TextWatcher() {
                         public void beforeTextChanged(CharSequence s, int a, int c, int f) {}
                         public void onTextChanged(CharSequence s, int a, int c, int f) {}

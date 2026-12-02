@@ -52,6 +52,7 @@ public class RichEditor extends LinearLayout {
         edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         edit.setTextCursorDrawable(Ui.cursor());
         edit.setHighlightColor(Th.accentSoft);
+        Ui.noLearning(edit);
         addView(edit, Ui.lp(Ui.MATCH, Ui.WRAP));
 
         tb.addView(tool(a, R.drawable.ic_bold, () -> style(Typeface.BOLD)));

@@ -119,6 +119,13 @@ public class SetupActivity extends BaseActivity {
         }
         int kinds = (lo ? 1 : 0) + (up ? 1 : 0) + (dg ? 1 : 0) + (sy ? 1 : 0);
         if (len < 10) return 0;
+        if (len < 12 && kinds < 2) return 0;
+        // много одинаковых или подряд идущих символов («aaaaaaaa», «12345678») — слабый
+        int uniq = (int) s.chars().distinct().count();
+        if (uniq < 5) return 0;
+        int seq = 0;
+        for (int i = 1; i < len; i++) if (Math.abs(s.charAt(i) - s.charAt(i - 1)) <= 1) seq++;
+        if (seq > len * 0.6) return 0;
         if (len >= 16 && kinds >= 3) return 3;
         if (len >= 12 && kinds >= 2) return 2;
         return 1;
@@ -156,7 +163,7 @@ public class SetupActivity extends BaseActivity {
                 int[] cols = {Th.danger, 0xFFFF9F0A, Th.ok};
                 for (int i = 0; i < 3; i++)
                     bars[i].setBackground(Ui.round(i < st || (st == 0 && i == 0 && s.length() > 0) ? cols[Math.max(0, st - 1)] : Th.surface3, 3));
-                hint.setText(st == 0 ? "Слишком короткий — нужно от 10 символов" : st == 1 ? "Слабый: добавь цифры, заглавные или символы"
+                hint.setText(st == 0 ? "Слабый: нужно от 12 символов или 10 с цифрами/заглавными" : st == 1 ? "Слабый: добавь цифры, заглавные или символы"
                         : st == 2 ? "Хороший" : "Отличный");
             }
         });
@@ -164,7 +171,7 @@ public class SetupActivity extends BaseActivity {
         final TextView[] next = new TextView[1];
         next[0] = Ui.button(this, "Дальше", Ui.PRIMARY, () -> {
             if (strength(p1.getText()) == 0) {
-                err.setText("Минимум 10 символов");
+                err.setText("Слишком простой: от 12 символов или 10 с цифрами, заглавными или символами");
                 Ui.shake(p1);
                 return;
             }

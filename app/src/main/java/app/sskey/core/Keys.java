@@ -21,6 +21,9 @@ import javax.crypto.spec.GCMParameterSpec;
 public final class Keys {
     private Keys() {}
 
+    /** Есть ли на телефоне блокировка экрана (ставит App при запуске). */
+    public static volatile boolean deviceSecure = true;
+
     static final String PIN_ALIAS = "sskey.pin.v1";
     static final String BIO_ALIAS = "sskey.bio.v1";
 
@@ -76,6 +79,8 @@ public final class Keys {
             b.setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG);
             b.setInvalidatedByBiometricEnrollment(true);
         }
+        // Ключ нельзя использовать, пока экран телефона заблокирован (даже с root-доступом к приложению)
+        if (deviceSecure) b.setUnlockedDeviceRequired(true);
         if (strongBox && Build.VERSION.SDK_INT >= 28) b.setIsStrongBoxBacked(true);
         KeyGenerator g = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
         g.init(b.build());

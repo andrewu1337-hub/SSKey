@@ -35,6 +35,7 @@ public class PinPad extends LinearLayout {
         super(c);
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER_HORIZONTAL);
+        setFilterTouchesWhenObscured(true);
         this.listener = l;
         dots = Ui.hbox(c);
         dots.setGravity(Gravity.CENTER);

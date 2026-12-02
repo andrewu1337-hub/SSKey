@@ -55,6 +55,7 @@ public class LockActivity extends BaseActivity {
         sv.setFillViewport(true);
         sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         box = Ui.vbox(this);
+        box.setFilterTouchesWhenObscured(true);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(Ui.dp(24), Ui.dp(40), Ui.dp(24), Ui.dp(24));
         sv.addView(box);

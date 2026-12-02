@@ -18,6 +18,8 @@ public class App extends Application implements Application.ActivityLifecycleCal
     public void onCreate() {
         super.onCreate();
         TempFiles.clean(this);
+        android.app.KeyguardManager km = getSystemService(android.app.KeyguardManager.class);
+        app.sskey.core.Keys.deviceSecure = km != null && km.isDeviceSecure();
         registerActivityLifecycleCallbacks(this);
     }
 

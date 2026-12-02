@@ -287,8 +287,15 @@ public final class Ui {
         e.setSingleLine(true);
         e.setTextCursorDrawable(cursor());
         e.setHighlightColor(Th.accentSoft);
+        noLearning(e);
         e.setLayoutParams(lpm(MATCH, WRAP, 0, 0, 0, 10));
         return e;
+    }
+
+    /** Просим клавиатуру не учиться на тексте из SSKey (не подсказывать его потом в других приложениях). */
+    public static void noLearning(EditText e) {
+        e.setImeOptions(e.getImeOptions() | android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
     }
 
     public static GradientDrawable cursor() {
