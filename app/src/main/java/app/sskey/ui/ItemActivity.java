@@ -108,7 +108,18 @@ public class ItemActivity extends BaseActivity {
                     Ui.iconBtn(this, R.drawable.ic_edit, Th.text, () -> {
                         editing = true;
                         build();
-                    }));
+                    }),
+                    Ui.iconBtn(this, R.drawable.ic_more, Th.text, () -> Sheet.menu(this, item.title.isEmpty() ? "Запись" : item.title,
+                            new Sheet.Opt(R.drawable.ic_edit, "Изменить", () -> {
+                                editing = true;
+                                build();
+                            }),
+                            new Sheet.Opt(item.fav ? R.drawable.ic_star_fill : R.drawable.ic_star, item.fav ? "Убрать из избранного" : "В избранное", () -> {
+                                item.fav = !item.fav;
+                                Session.save(this);
+                                build();
+                            }),
+                            new Sheet.Opt(R.drawable.ic_trash, "Удалить запись", true, this::deleteItem))));
         }
         page.addView(bar);
         scroll = new ScrollView(this);
@@ -473,22 +484,16 @@ public class ItemActivity extends BaseActivity {
         if (editing) {
             EditText t = field("Название", "__title", "Например: Права", 0);
             col.addView(Ui.label(this, "Тип"));
-            LinearLayout wrap = Ui.vbox(this);
-            LinearLayout r = null;
-            for (int i = 0; i < CategoryActivity.DOC_TYPES.length; i++) {
-                if (i % 3 == 0) {
-                    r = Ui.hbox(this);
-                    wrap.addView(r);
-                }
-                String ty = CategoryActivity.DOC_TYPES[i];
-                r.addView(Ui.chip(this, ty, ty.equals(item.get("doctype")), () -> {
+            Flow wrap = new Flow(this);
+            for (String ty : CategoryActivity.DOC_TYPES) {
+                wrap.addView(Ui.chip(this, ty, ty.equals(item.get("doctype")), () -> {
                     commitEditors();
                     if (item.title.isEmpty() || item.title.equals(item.get("doctype"))) item.title = ty;
                     item.set("doctype", ty);
                     build();
                 }));
             }
-            col.addView(wrap);
+            col.addView(wrap, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, 10));
             field("Номер документа", "number", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
             field("Действует до", "exp", "ДД.ММ.ГГГГ", InputType.TYPE_CLASS_DATETIME);
             col.addView(countryRow());
@@ -510,6 +515,15 @@ public class ItemActivity extends BaseActivity {
                 col.addView(h);
             } else {
                 docSides(d);
+                col.addView(Ui.button(this, "Удалить фото документа", Ui.DANGER, () -> Sheet.confirm(this,
+                        "Удалить фото документа?", "Обе стороны будут удалены. Сама запись (название, номер) останется.",
+                        "Удалить", true, () -> {
+                            commitEditors();
+                            item.blocks.remove(d);
+                            persist();
+                            Session.collectGarbage(this);
+                            build();
+                        })), Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 4, 0, 10));
             }
             return;
         }
@@ -594,9 +608,26 @@ public class ItemActivity extends BaseActivity {
                     sideBlock = d.id;
                     Importer.pickImages(this, (front ? REQ_FRONT : REQ_BACK) + 100, false);
                 }),
-                !front && d.blob2 != null ? new Sheet.Opt(R.drawable.ic_trash, "Убрать обратную сторону", true, () -> {
+                front && d.blob != null ? new Sheet.Opt(R.drawable.ic_trash, "Удалить лицевую сторону", true, () -> {
+                    commitEditors();
+                    if (d.blob2 != null) {
+                        d.blob = d.blob2;
+                        d.thumb = d.thumb2;
+                        d.blob2 = null;
+                        d.thumb2 = null;
+                    } else {
+                        item.blocks.remove(d);
+                    }
+                    persist();
+                    Session.collectGarbage(this);
+                    build();
+                }) : null,
+                !front && d.blob2 != null ? new Sheet.Opt(R.drawable.ic_trash, "Удалить обратную сторону", true, () -> {
+                    commitEditors();
                     d.blob2 = null;
                     d.thumb2 = null;
+                    persist();
+                    Session.collectGarbage(this);
                     build();
                 }) : null));
         return b;
@@ -760,6 +791,8 @@ public class ItemActivity extends BaseActivity {
         c.addView(Ui.iconBtn(this, R.drawable.ic_trash, Th.danger, () -> Sheet.confirm(this, "Удалить блок?", null, "Удалить", true, () -> {
             commitEditors();
             item.blocks.remove(b);
+            persist();
+            Session.collectGarbage(this);
             build();
         })));
         return c;

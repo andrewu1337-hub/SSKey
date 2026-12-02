@@ -85,7 +85,14 @@ final class Demo {
             Ui.clip(wall, 20);
             Sheet.show(a, "Виджет на рабочем столе", wall);
         }
-        else if (r.equals("light") || r.equals("dark")) {
+        else if (r.equals("style") || r.equals("unstyle")) {
+            boolean on = r.equals("style");
+            Prefs.accent(a, on ? 0xFFFF7A1A : 0);
+            Prefs.tileAlpha(a, on ? 35 : 0);
+            Prefs.gridCols(a, on ? 3 : 2);
+            SettingsActivity.themeVersion++;
+            a.recreate();
+        } else if (r.equals("light") || r.equals("dark")) {
             Prefs.theme(a, r);
             SettingsActivity.themeVersion++;
             a.recreate();

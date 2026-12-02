@@ -82,33 +82,83 @@ public class LockActivity extends BaseActivity {
 
     // ---------- PIN ----------
 
+    private android.os.CancellationSignal fingerSig;
+
+    private boolean bioOn() {
+        return VaultStore.hasBio(this) && Bio.available(this);
+    }
+
     private void showPin(String msg) {
         frame();
-        sub.setText(msg != null ? msg : "Введи PIN");
-        boolean bio = VaultStore.hasBio(this) && Bio.available(this);
+        boolean bio = bioOn();
+        boolean finger = bio && Bio.fingerOnly(this);
+        sub.setText(msg != null ? msg : finger ? "Приложи палец или введи PIN" : "Введи PIN");
         pad = new PinPad(this, VaultStore.pinLength(this), bio ? this::askBio : null, this::checkPin);
         box.addView(pad);
         box.addView(Ui.grow(this), Ui.lp(1, 0, 1));
-        TextView m = Ui.button(this, "Войти мастер-паролем", Ui.GHOST, () -> showMaster("Введи мастер-пароль"));
+        TextView m = Ui.button(this, "Войти мастер-паролем", Ui.GHOST, () -> {
+            stopFinger();
+            showMaster("Введи мастер-пароль");
+        });
         box.addView(m, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 12, 0, 0));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (!setPinMode && !bioAsked && pad != null && VaultStore.hasBio(this) && Bio.available(this)) {
+        if (setPinMode || pad == null || !bioOn()) return;
+        if (Bio.fingerOnly(this)) {
+            startFinger();
+        } else if (!bioAsked) {
             bioAsked = true;
             root.postDelayed(this::askBio, 250);
         }
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopFinger();
+    }
+
     private void askBio() {
-        Bio.unlock(this, this::opened, err -> {
+        if (Bio.fingerOnly(this)) {
+            startFinger();
+            Ui.toast(this, "Приложи палец к сканеру");
+            return;
+        }
+        Bio.unlockPrompt(this, this::opened, err -> {
             if (err != null) {
                 sub.setText(err);
                 if (pad != null) pad.showBio(false);
             }
         });
+    }
+
+    /** Режим «только отпечаток»: сканер ждёт палец, пока открыт экран с PIN. */
+    private void startFinger() {
+        if (fingerSig != null || pad == null) return;
+        fingerSig = Bio.unlockFinger(this, dek -> {
+            fingerSig = null;
+            opened(dek);
+        }, () -> {
+            sub.setText("Палец не распознан — попробуй ещё или введи PIN");
+            sub.setTextColor(Th.danger);
+            pad.error();
+        }, err -> {
+            fingerSig = null;
+            if (err != null) {
+                sub.setText(err);
+                sub.setTextColor(Th.text2);
+            }
+        });
+    }
+
+    private void stopFinger() {
+        if (fingerSig != null) {
+            fingerSig.cancel();
+            fingerSig = null;
+        }
     }
 
     private void checkPin(char[] pin) {
@@ -192,6 +242,7 @@ public class LockActivity extends BaseActivity {
     // ---------- открыто ----------
 
     private void opened(byte[] dek) {
+        stopFinger();
         try {
             Session.open(this, dek);
         } catch (Exception e) {
@@ -217,29 +268,31 @@ public class LockActivity extends BaseActivity {
     private void showSetPin(String msg) {
         frame();
         sub.setText(msg);
+        TextView hint = Ui.text(this, "Сколько цифр?", 13, Th.text3);
+        hint.setGravity(Gravity.CENTER);
+        box.addView(hint, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, -18, 0, 8));
         LinearLayout len = Ui.hbox(this);
         len.setGravity(Gravity.CENTER);
-        TextView four = Ui.chip(this, "4 цифры", false, null);
-        TextView six = Ui.chip(this, "6 цифр", true, null);
-        len.addView(four);
-        len.addView(six);
-        box.addView(len, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, -14, 0, 18));
+        final TextView[] chips = new TextView[5];
+        box.addView(len, Ui.lpm(Ui.WRAP, Ui.WRAP, 0, 0, 0, 18));
         pad = new PinPad(this, 6, null, this::gotNewPin);
         box.addView(pad);
-        four.setOnClickListener(v -> {
-            pad.setLength(4);
-            four.setBackground(Ui.round(Th.accent, 100));
-            four.setTextColor(Th.onAccent);
-            six.setBackground(Ui.round(Th.surface2, 100));
-            six.setTextColor(Th.text);
-        });
-        six.setOnClickListener(v -> {
-            pad.setLength(6);
-            six.setBackground(Ui.round(Th.accent, 100));
-            six.setTextColor(Th.onAccent);
-            four.setBackground(Ui.round(Th.surface2, 100));
-            four.setTextColor(Th.text);
-        });
+        for (int i = 0; i < 5; i++) {
+            final int n = 4 + i;
+            TextView c = Ui.chip(this, String.valueOf(n), n == 6, null);
+            c.setMinWidth(Ui.dp(44));
+            c.setGravity(Gravity.CENTER);
+            chips[i] = c;
+            c.setOnClickListener(v -> {
+                pad.setLength(n);
+                for (int k = 0; k < 5; k++) {
+                    boolean on = k == n - 4;
+                    chips[k].setBackground(Ui.round(on ? Th.accent : Th.surface2, 100));
+                    chips[k].setTextColor(on ? Th.onAccent : Th.text);
+                }
+            });
+            len.addView(c);
+        }
     }
 
     private void gotNewPin(char[] pin) {

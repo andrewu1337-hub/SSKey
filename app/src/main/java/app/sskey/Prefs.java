@@ -40,5 +40,37 @@ public final class Prefs {
         e.apply();
     }
 
-    public static boolean revealCards(Context c) { return false; }
+    // ---------- оформление ----------
+
+    /** Цвет иконок и кнопок. 0 — стандартный (коричнево-золотой). */
+    public static int accent(Context c) { return p(c).getInt("accent", 0); }
+    public static void accent(Context c, int v) { p(c).edit().putInt("accent", v).apply(); }
+
+    /** "multi" — у каждой категории свой цвет, "one" — все иконки одного цвета. */
+    public static String iconMode(Context c) { return p(c).getString("icon_mode", "multi"); }
+    public static void iconMode(Context c, String v) { p(c).edit().putString("icon_mode", v).apply(); }
+
+    /** Прозрачность плиток и карточек, 0–80 %. */
+    public static int tileAlpha(Context c) { return p(c).getInt("tile_alpha", 0); }
+    public static void tileAlpha(Context c, int v) { p(c).edit().putInt("tile_alpha", v).apply(); }
+
+    /** Фон: "black", "glow" (свечение), "photo" (своё фото). */
+    public static String bg(Context c) { return p(c).getString("bg", "glow"); }
+    public static void bg(Context c, String v) { p(c).edit().putString("bg", v).apply(); }
+
+    /** Фото для фона (хранится зашифрованным, здесь только номер вложения). */
+    public static String wallpaper(Context c) { return p(c).getString("wallpaper", null); }
+    public static void wallpaper(Context c, String v) { p(c).edit().putString("wallpaper", v).apply(); }
+
+    public static int gridCols(Context c) { return p(c).getInt("grid", 2); }
+    public static void gridCols(Context c, int v) { p(c).edit().putInt("grid", v).apply(); }
+
+    // ---------- защита ----------
+
+    public static boolean allowScreenshots(Context c) { return p(c).getBoolean("screenshots", false); }
+    public static void allowScreenshots(Context c, boolean v) { p(c).edit().putBoolean("screenshots", v).apply(); }
+
+    /** "finger" — только отпечаток, "any" — системное окно (отпечаток или лицо). */
+    public static String bioMode(Context c) { return p(c).getString("bio_mode", "finger"); }
+    public static void bioMode(Context c, String v) { p(c).edit().putString("bio_mode", v).apply(); }
 }

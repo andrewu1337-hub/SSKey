@@ -119,24 +119,31 @@ public class SetupActivity extends BaseActivity {
             else sy = true;
         }
         int kinds = (lo ? 1 : 0) + (up ? 1 : 0) + (dg ? 1 : 0) + (sy ? 1 : 0);
-        if (len < 10) return 0;
-        if (len < 12 && kinds < 2) return 0;
-        // много одинаковых или подряд идущих символов («aaaaaaaa», «12345678») — слабый
+        // 0 — слишком короткий (меньше 4), 1 — слабый, 2 — хороший, 3 — отличный
+        if (len < 4) return 0;
         int uniq = (int) s.chars().distinct().count();
-        if (uniq < 5) return 0;
         int seq = 0;
         for (int i = 1; i < len; i++) if (Math.abs(s.charAt(i) - s.charAt(i - 1)) <= 1) seq++;
-        if (seq > len * 0.6) return 0;
+        if (len < 8 || uniq < 5 || seq > len * 0.6) return 1;
         if (len >= 16 && kinds >= 3) return 3;
-        if (len >= 12 && kinds >= 2) return 2;
+        if ((len >= 12 && kinds >= 2) || (len >= 10 && kinds >= 3)) return 2;
         return 1;
+    }
+
+    static String strengthText(int st) {
+        switch (st) {
+            case 0: return "Минимум 4 символа";
+            case 1: return "Слабый: если кто-то получит файл копии, такой пароль можно подобрать";
+            case 2: return "Хороший";
+            default: return "Отличный";
+        }
     }
 
     private void stepMaster() {
         page();
         head("Мастер-пароль", "Главный ключ ко всему. Нужен при первом входе и при восстановлении с Google Диска. "
                 + "Каждый день будешь входить по PIN или отпечатку.\n\nЕго нельзя восстановить: запиши на бумаге и храни отдельно.");
-        EditText p1 = Ui.secretInput(this, "Мастер-пароль (от 12 символов)");
+        EditText p1 = Ui.secretInput(this, "Мастер-пароль (от 4 символов)");
         EditText p2 = Ui.secretInput(this, "Повтори мастер-пароль");
         box.addView(p1);
         LinearLayout meter = Ui.hbox(this);
@@ -149,7 +156,7 @@ public class SetupActivity extends BaseActivity {
             meter.addView(bars[i], lp);
         }
         box.addView(meter, Ui.lpm(Ui.MATCH, Ui.WRAP, 4, 0, 4, 6));
-        TextView hint = Ui.text(this, "Слишком короткий", 13, Th.text3);
+        TextView hint = Ui.text(this, "Минимум 4 символа", 13, Th.text3);
         hint.setPadding(Ui.dp(4), 0, 0, Ui.dp(14));
         box.addView(hint);
         box.addView(p2);
@@ -163,16 +170,16 @@ public class SetupActivity extends BaseActivity {
                 int st = strength(s);
                 int[] cols = {Th.danger, 0xFFFF9F0A, Th.ok};
                 for (int i = 0; i < 3; i++)
-                    bars[i].setBackground(Ui.round(i < st || (st == 0 && i == 0 && s.length() > 0) ? cols[Math.max(0, st - 1)] : Th.surface3, 3));
-                hint.setText(st == 0 ? "Слабый: нужно от 12 символов или 10 с цифрами/заглавными" : st == 1 ? "Слабый: добавь цифры, заглавные или символы"
-                        : st == 2 ? "Хороший" : "Отличный");
+                    bars[i].setBackground(Ui.round(i < Math.max(st, s.length() > 0 ? 1 : 0) ? cols[Math.max(0, st - 1)] : Th.surface3, 3));
+                hint.setText(strengthText(st));
+                hint.setTextColor(st <= 1 ? (s.length() == 0 ? Th.text3 : cols[0]) : Th.text3);
             }
         });
         box.addView(Ui.grow(this), Ui.lp(1, 0, 1));
         final TextView[] next = new TextView[1];
         next[0] = Ui.button(this, "Дальше", Ui.PRIMARY, () -> {
             if (strength(p1.getText()) == 0) {
-                err.setText("Слишком простой: от 12 символов или 10 с цифрами, заглавными или символами");
+                err.setText("Минимум 4 символа");
                 Ui.shake(p1);
                 return;
             }

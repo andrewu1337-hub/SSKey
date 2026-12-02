@@ -60,8 +60,8 @@ public final class Sheet {
         open.clear();
     }
 
-    public static void secure(Window w) {
-        if (!BuildConfig.ALLOW_SCREENSHOTS) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    public static void secure(android.content.Context c, Window w) {
+        if (!BuildConfig.ALLOW_SCREENSHOTS && !app.sskey.Prefs.allowScreenshots(c)) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     /** Показать панель с произвольным содержимым. */
@@ -70,7 +70,7 @@ public final class Sheet {
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout panel = Ui.vbox(a);
         GradientDrawable g = new GradientDrawable();
-        g.setColor(Th.surface);
+        g.setColor(Th.surfaceSolid);
         float r = Ui.dp(26);
         g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         panel.setBackground(g);
@@ -113,7 +113,7 @@ public final class Sheet {
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             w.setDecorFitsSystemWindows(false);
             w.setNavigationBarColor(Color.TRANSPARENT);
-            secure(w);
+            secure(a, w);
             int maxH = (int) (a.getResources().getDisplayMetrics().heightPixels * 0.88f);
             sv.setLayoutParams(new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP));
             body.post(() -> {

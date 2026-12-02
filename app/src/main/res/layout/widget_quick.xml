@@ -14,10 +14,10 @@
         android:gravity="center"
         android:orientation="vertical">
         <ImageView
+            android:id="@+id/w_docs_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_doc"
-            android:tint="#FFFFFFFF"
             android:contentDescription="Права"/>
         <TextView
             android:id="@+id/w_docs_label"
@@ -37,10 +37,10 @@
         android:gravity="center"
         android:orientation="vertical">
         <ImageView
+            android:id="@+id/w_auto_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_car"
-            android:tint="#FFFFFFFF"
             android:contentDescription="Авто"/>
         <TextView
             android:id="@+id/w_auto_label"
@@ -60,10 +60,10 @@
         android:gravity="center"
         android:orientation="vertical">
         <ImageView
+            android:id="@+id/w_cards_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_card"
-            android:tint="#FFFFFFFF"
             android:contentDescription="Карты"/>
         <TextView
             android:id="@+id/w_cards_label"
@@ -83,10 +83,10 @@
         android:gravity="center"
         android:orientation="vertical">
         <ImageView
+            android:id="@+id/w_pass_icon"
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_key"
-            android:tint="#FFFFFFFF"
             android:contentDescription="Пароли"/>
         <TextView
             android:id="@+id/w_pass_label"

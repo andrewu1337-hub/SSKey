@@ -35,7 +35,7 @@ public final class Vault {
     }
 
     public static final class Category {
-        public String id, name, icon, kind;
+        public String id, name, icon, kind, color;
         public int order;
         public boolean hidden;
 
@@ -46,6 +46,7 @@ public final class Vault {
             o.put("icon", icon);
             o.put("kind", kind);
             o.put("order", order);
+            if (color != null) o.put("color", color);
             if (hidden) o.put("hidden", true);
             return o;
         }
@@ -58,6 +59,7 @@ public final class Vault {
             c.kind = o.optString("kind", K_CUSTOM);
             c.order = o.optInt("order");
             c.hidden = o.optBoolean("hidden");
+            c.color = opt(o, "color");
             return c;
         }
 

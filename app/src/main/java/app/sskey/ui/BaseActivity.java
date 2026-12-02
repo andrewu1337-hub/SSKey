@@ -22,8 +22,12 @@ import app.sskey.core.VaultStore;
 public abstract class BaseActivity extends Activity implements Session.LockListener {
 
     protected FrameLayout root;
+    /** Внешний слой: под ним фон (свечение или своё фото), сверху — root с отступами. */
+    protected FrameLayout frame;
+    protected android.widget.ImageView bgView;
     private boolean started;
     private int themeAt;
+    private String wallShown;
 
     /** Нужен ли разблокированный сейф для этого экрана. */
     protected boolean needsUnlock() {
@@ -35,32 +39,95 @@ public abstract class BaseActivity extends Activity implements Session.LockListe
         return true;
     }
 
+    /** Показывать ли на этом экране фон из настроек. */
+    protected boolean useBackground() {
+        return true;
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         Th.load(this);
         themeAt = SettingsActivity.themeVersion;
         setTheme(Th.dark ? R.style.Theme_SSKey : R.style.Theme_SSKey_Light);
         super.onCreate(b);
-        if (!BuildConfig.ALLOW_SCREENSHOTS) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-            if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
-        }
+        applySecure();
         getWindow().setDecorFitsSystemWindows(false);
+        frame = new FrameLayout(this);
+        frame.setBackgroundColor(Th.bg);
+        bgView = new android.widget.ImageView(this);
+        bgView.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        frame.addView(bgView, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
         root = new FrameLayout(this);
-        root.setBackgroundColor(Th.bg);
-        root.setOnApplyWindowInsetsListener((v, ins) -> {
+        frame.addView(root, new FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH));
+        frame.setOnApplyWindowInsetsListener((v, ins) -> {
             android.graphics.Insets bars = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             android.graphics.Insets ime = ins.getInsets(WindowInsets.Type.ime());
             applyInsets(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
             return ins;
         });
-        setContentView(root);
+        setContentView(frame);
         WindowInsetsController ic = getWindow().getInsetsController();
         if (ic != null) {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             ic.setSystemBarsAppearance(Th.dark ? 0 : light, light);
         }
+        applyBackground();
         Session.addListener(this);
+    }
+
+    /** Запрет скриншотов — по настройке (по умолчанию включён). */
+    public void applySecure() {
+        boolean allow = BuildConfig.ALLOW_SCREENSHOTS || app.sskey.Prefs.allowScreenshots(this);
+        if (allow) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(allow);
+    }
+
+    /** Фон: чёрный, мягкое свечение цветом акцента или своё фото (размытое и притемнённое). */
+    protected void applyBackground() {
+        if (!useBackground()) {
+            bgView.setImageDrawable(null);
+            frame.setBackgroundColor(Th.bg);
+            return;
+        }
+        String mode = Th.bgMode;
+        String wall = app.sskey.Prefs.wallpaper(this);
+        if ("photo".equals(mode) && wall != null && Session.unlocked()) {
+            if (wall.equals(wallShown)) return;
+            wallShown = wall;
+            frame.setBackgroundColor(Th.bg);
+            Images.load(this, wall, 1280, bmp -> {
+                bgView.setImageBitmap(bmp);
+                bgView.setColorFilter(new android.graphics.PorterDuffColorFilter(Th.dark ? 0x99000000 : 0x8CFFFFFF,
+                        android.graphics.PorterDuff.Mode.SRC_ATOP));
+                if (Build.VERSION.SDK_INT >= 31)
+                    bgView.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(Ui.dp(14), Ui.dp(14),
+                            android.graphics.Shader.TileMode.CLAMP));
+                bgView.setAlpha(0f);
+                bgView.animate().alpha(1f).setDuration(300).start();
+            });
+            return;
+        }
+        wallShown = null;
+        bgView.setImageDrawable(null);
+        if ("black".equals(mode)) {
+            frame.setBackgroundColor(Th.bg);
+            return;
+        }
+        // свечение: цвет акцента сверху и чуть-чуть снизу
+        int w = getResources().getDisplayMetrics().widthPixels;
+        android.graphics.drawable.GradientDrawable top = new android.graphics.drawable.GradientDrawable();
+        top.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        top.setGradientCenter(0.15f, 0f);
+        top.setGradientRadius(w * 1.1f);
+        top.setColors(new int[]{Th.withAlpha(Th.accent, Th.dark ? 0x46 : 0x30), Th.withAlpha(Th.accent, 0)});
+        android.graphics.drawable.GradientDrawable bottom = new android.graphics.drawable.GradientDrawable();
+        bottom.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
+        bottom.setGradientCenter(1f, 1f);
+        bottom.setGradientRadius(w * 0.9f);
+        bottom.setColors(new int[]{Th.withAlpha(Th.accent, Th.dark ? 0x24 : 0x1A), Th.withAlpha(Th.accent, 0)});
+        frame.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                new android.graphics.drawable.ColorDrawable(Th.bg), top, bottom}));
     }
 
     /** По умолчанию — обычные отступы; полноэкранные экраны могут переопределить. */
@@ -87,7 +154,10 @@ public abstract class BaseActivity extends Activity implements Session.LockListe
         if (themeAt != SettingsActivity.themeVersion) {
             themeAt = SettingsActivity.themeVersion;
             recreate();
+            return;
         }
+        applySecure();
+        if ("photo".equals(Th.bgMode)) applyBackground();
     }
 
     @Override
@@ -126,6 +196,12 @@ public abstract class BaseActivity extends Activity implements Session.LockListe
     /** Убрать с экрана всё расшифрованное. */
     protected void onLockedClear() {
         root.removeAllViews();
+        // своё фото на фоне — тоже личное, убираем
+        if (wallShown != null) {
+            wallShown = null;
+            bgView.setImageDrawable(null);
+            applyBackground();
+        }
     }
 
     @Override

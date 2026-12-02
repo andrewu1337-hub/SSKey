@@ -27,6 +27,29 @@ public class QuickWidget extends AppWidgetProvider {
         m.updateAppWidget(id, views(c, opts));
     }
 
+    /** Перерисовать все виджеты (после смены цвета в настройках). */
+    public static void refresh(Context c) {
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            int[] ids = m.getAppWidgetIds(new android.content.ComponentName(c, QuickWidget.class));
+            for (int id : ids) m.updateAppWidget(id, views(c, m.getAppWidgetOptions(id)));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Цвет иконки на виджете: как у категории или общий цвет акцента. */
+    static int color(Context c, String kind) {
+        int accent = app.sskey.Prefs.accent(c);
+        if (accent == 0) accent = 0xFFC8925A;
+        if (!"multi".equals(app.sskey.Prefs.iconMode(c))) return accent;
+        switch (kind) {
+            case "docs": return 0xFF0A84FF;
+            case "auto": return 0xFFFF9F0A;
+            case "cards": return 0xFF32D74B;
+            default: return 0xFFBF5AF2;
+        }
+    }
+
     public static RemoteViews preview(Context c) {
         return views(c, null);
     }
@@ -40,6 +63,10 @@ public class QuickWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.w_auto_label, vis);
         v.setViewVisibility(R.id.w_cards_label, vis);
         v.setViewVisibility(R.id.w_pass_label, vis);
+        v.setInt(R.id.w_docs_icon, "setColorFilter", color(c, "docs"));
+        v.setInt(R.id.w_auto_icon, "setColorFilter", color(c, "auto"));
+        v.setInt(R.id.w_cards_icon, "setColorFilter", color(c, "cards"));
+        v.setInt(R.id.w_pass_icon, "setColorFilter", color(c, "passwords"));
         v.setOnClickPendingIntent(R.id.w_docs, open(c, "docs", 1));
         v.setOnClickPendingIntent(R.id.w_auto, open(c, "auto", 2));
         v.setOnClickPendingIntent(R.id.w_cards, open(c, "cards", 3));

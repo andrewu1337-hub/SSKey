@@ -26,6 +26,7 @@ adb shell am force-stop $PKG
 go "" ; sleep 20; shot 01-main 2; alive main
 go drawer; shot 02-drawer 4; alive drawer
 go cat:auto; shot 03-auto 4; alive auto
+adb shell input swipe 540 520 540 520 900; shot 03b-longpress 3; back
 go item:demo_fiat; shot 04-fiat 4; alive fiat
 adb shell input swipe 540 1800 540 500 300; shot 05-fiat-scroll 2
 go cat:cards; shot 06-cards 6; alive cards
@@ -42,6 +43,8 @@ go item:demo_gmail; shot 16-password 4; alive password
 go cat:demo_inscat; shot 17-custom 4
 go item:demo_ins; shot 18-insurance 4; alive ins
 go settings; shot 19-settings 6; alive settings
+adb shell input swipe 540 1900 540 700 400; shot 19b-settings-2 2
+adb shell input swipe 540 1900 540 700 400; shot 19c-settings-3 2
 go newcat; shot 20-newcat 4; alive newcat
 back
 go widget; shot 21-widget 4; alive widget
@@ -55,5 +58,8 @@ go light; shot 24-light-main 12; alive light
 go cat:cards; shot 25-light-cards 6
 go item:demo_fiat; shot 26-light-fiat 4
 go dark; sleep 6
+go style; shot 27-style 10; alive style
+go cat:docs; shot 28-style-docs 5
+go unstyle; sleep 6
 adb logcat -d -v brief AndroidRuntime:E SSKey:E '*:S' > shots/logcat.txt 2>/dev/null || true
 exit 0

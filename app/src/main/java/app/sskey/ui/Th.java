@@ -10,7 +10,10 @@ public final class Th {
     private Th() {}
 
     public static boolean dark = true;
-    public static int bg, surface, surface2, surface3, stroke, text, text2, text3, accent, accentSoft, onAccent, danger, ok;
+    public static int bg, surface, surfaceSolid, surface2, surface3, stroke, text, text2, text3, accent, accentSoft, onAccent, danger, ok;
+    public static boolean multiColor = true;
+    public static int tileAlpha;
+    public static String bgMode = "glow";
 
     public static void load(Context c) {
         String t = Prefs.theme(c);
@@ -20,7 +23,55 @@ public final class Th {
             d = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         else d = true;
         set(d);
+        int a = Prefs.accent(c);
+        if (a != 0) {
+            accent = a;
+            accentSoft = (a & 0x00FFFFFF) | 0x33000000;
+            onAccent = Ui.isLight(a) ? 0xFF000000 : 0xFFFFFFFF;
+        }
+        multiColor = "multi".equals(Prefs.iconMode(c));
+        tileAlpha = Math.max(0, Math.min(80, Prefs.tileAlpha(c)));
+        bgMode = Prefs.bg(c);
+        surfaceSolid = surface;
+        surface = withAlpha(surface, Math.round(255 * (100 - tileAlpha) / 100f));
     }
+
+    public static int withAlpha(int color, int alpha) {
+        return (color & 0x00FFFFFF) | (Math.max(0, Math.min(255, alpha)) << 24);
+    }
+
+    /** Цвет иконки категории: свой у каждой категории или общий цвет акцента. */
+    public static int catColor(app.sskey.core.Vault.Category c) {
+        if (!multiColor || c == null) return accent;
+        if (c.color != null) {
+            try {
+                return (int) Long.parseLong(c.color, 16) | 0xFF000000;
+            } catch (Exception ignored) {
+            }
+        }
+        switch (c.kind) {
+            case "docs": return 0xFF0A84FF;
+            case "auto": return 0xFFFF9F0A;
+            case "cards": return 0xFF32D74B;
+            case "passwords": return 0xFFBF5AF2;
+            case "notes": return dark ? 0xFFFFD60A : 0xFFE0A800;
+            case "files": return 0xFF64D2FF;
+            case "photos": return 0xFFFF6FAE;
+            default: return CAT_COLORS[Math.abs(c.id.hashCode()) % CAT_COLORS.length];
+        }
+    }
+
+    public static int soft(int color) {
+        return withAlpha(color, dark ? 0x30 : 0x26);
+    }
+
+    /** Цвета для своих категорий. */
+    public static final int[] CAT_COLORS = {0xFFFF453A, 0xFFFF9F0A, 0xFF32D74B, 0xFF64D2FF, 0xFF0A84FF, 0xFFBF5AF2,
+            0xFFFF6FAE, 0xFFC8925A, 0xFF30D158, 0xFF5E5CE6};
+
+    /** Цвета акцента (иконки, кнопки). */
+    public static final int[] ACCENTS = {0, 0xFFFF7A1A, 0xFFFF453A, 0xFFFF6FAE, 0xFFBF5AF2, 0xFF5E5CE6, 0xFF0A84FF,
+            0xFF64D2FF, 0xFF30D158, 0xFFFFD60A, 0xFFFFFFFF, 0xFF8E8E93};
 
     static void set(boolean d) {
         dark = d;

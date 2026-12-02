@@ -24,7 +24,7 @@ import app.sskey.core.VaultStore;
 /** Настройки: тема, защита, категории, Google Диск, о приложении. */
 public class SettingsActivity extends BaseActivity {
 
-    static final int REQ_BACKUP = 61;
+    static final int REQ_BACKUP = 61, REQ_WALL = 62;
     public static int themeVersion;
 
     private LinearLayout col;
@@ -65,7 +65,7 @@ public class SettingsActivity extends BaseActivity {
         col.addView(t);
 
         // --- вид ---
-        col.addView(Ui.label(this, "Внешний вид"));
+        col.addView(Ui.label(this, "Оформление"));
         String th = Prefs.theme(this);
         LinearLayout seg = Ui.hbox(this);
         seg.setPadding(Ui.dp(4), Ui.dp(4), Ui.dp(4), Ui.dp(4));
@@ -75,9 +75,135 @@ public class SettingsActivity extends BaseActivity {
         seg.addView(segBtn("Как в системе", "system".equals(th), () -> setTheme("system")), Ui.lp(0, Ui.dp(44), 1));
         col.addView(seg);
 
+        LinearLayout look = Ui.vbox(this);
+        look.setPadding(Ui.dp(16), Ui.dp(14), Ui.dp(16), Ui.dp(16));
+        look.setBackground(Ui.round(Th.surface, 18));
+        LinearLayout.LayoutParams lkp = Ui.lp(Ui.MATCH, Ui.WRAP);
+        lkp.topMargin = Ui.dp(10);
+        col.addView(look, lkp);
+
+        // цвет иконок и кнопок
+        look.addView(Ui.text(this, "Цвет иконок и кнопок", 15, Th.text, 600));
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        LinearLayout cr = Ui.hbox(this);
+        cr.setPadding(0, Ui.dp(10), 0, Ui.dp(6));
+        hs.addView(cr);
+        int cur = Prefs.accent(this);
+        for (int a : Th.ACCENTS) {
+            View dot = new View(this);
+            int shown = a == 0 ? (Th.dark ? 0xFFC8925A : 0xFF8B5E34) : a;
+            android.graphics.drawable.GradientDrawable g = Ui.circle(shown);
+            boolean sel = a == cur;
+            g.setStroke(Ui.dp(sel ? 3 : 1), sel ? Th.text : Th.stroke);
+            dot.setBackground(g);
+            dot.setOnClickListener(v -> {
+                Prefs.accent(this, a);
+                restyle();
+            });
+            LinearLayout.LayoutParams dp = Ui.lp(Ui.dp(38), Ui.dp(38));
+            dp.rightMargin = Ui.dp(10);
+            cr.addView(dot, dp);
+        }
+        look.addView(hs);
+        IosSwitch multi = new IosSwitch(this, "multi".equals(Prefs.iconMode(this)), on -> {
+            Prefs.iconMode(this, on ? "multi" : "one");
+            restyle();
+        });
+        look.addView(switchLine("Свой цвет у каждой категории", multi));
+
+        // фон
+        TextView bgl = Ui.text(this, "Фон", 15, Th.text, 600);
+        bgl.setPadding(0, Ui.dp(16), 0, Ui.dp(10));
+        look.addView(bgl);
+        String bgm = Prefs.bg(this);
+        Flow bgs = new Flow(this);
+        bgs.addView(Ui.chip(this, "Чёрный", "black".equals(bgm), () -> {
+            Prefs.bg(this, "black");
+            restyle();
+        }));
+        bgs.addView(Ui.chip(this, "Свечение", "glow".equals(bgm), () -> {
+            Prefs.bg(this, "glow");
+            restyle();
+        }));
+        bgs.addView(Ui.chip(this, Prefs.wallpaper(this) == null ? "Своё фото…" : "Своё фото", "photo".equals(bgm), () -> {
+            if (Prefs.wallpaper(this) == null) Importer.pickImages(this, REQ_WALL, false);
+            else {
+                Prefs.bg(this, "photo");
+                restyle();
+            }
+        }));
+        look.addView(bgs);
+        if (Prefs.wallpaper(this) != null) {
+            LinearLayout wr = Ui.hbox(this);
+            wr.setPadding(0, Ui.dp(10), 0, 0);
+            wr.addView(Ui.button(this, "Другое фото", Ui.SECONDARY, () -> Importer.pickImages(this, REQ_WALL, false)), Ui.lp(0, Ui.WRAP, 1));
+            wr.addView(Ui.space(this, 0), Ui.lp(Ui.dp(10), 1));
+            wr.addView(Ui.button(this, "Убрать фото", Ui.DANGER, () -> {
+                Prefs.wallpaper(this, null);
+                if ("photo".equals(Prefs.bg(this))) Prefs.bg(this, "glow");
+                Session.collectGarbage(this);
+                restyle();
+            }), Ui.lp(0, Ui.WRAP, 1));
+            look.addView(wr);
+        }
+
+        // прозрачность плиток
+        LinearLayout tr = Ui.hbox(this);
+        tr.setPadding(0, Ui.dp(18), 0, 0);
+        tr.addView(Ui.text(this, "Прозрачность плиток", 15, Th.text, 600), Ui.lp(0, Ui.WRAP, 1));
+        TextView tv = Ui.text(this, Prefs.tileAlpha(this) + " %", 15, Th.text2, 600);
+        tr.addView(tv);
+        look.addView(tr);
+        android.widget.SeekBar sb = new android.widget.SeekBar(this);
+        sb.setMax(80);
+        sb.setProgress(Prefs.tileAlpha(this));
+        sb.setProgressTintList(android.content.res.ColorStateList.valueOf(Th.accent));
+        sb.setThumbTintList(android.content.res.ColorStateList.valueOf(Th.accent));
+        sb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(Th.surface3));
+        sb.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(android.widget.SeekBar b, int v, boolean user) {
+                tv.setText(v + " %");
+                look.getBackground().setAlpha(Math.round(255 * (100 - v) / 100f));
+            }
+            public void onStartTrackingTouch(android.widget.SeekBar b) {}
+            public void onStopTrackingTouch(android.widget.SeekBar b) {
+                Prefs.tileAlpha(SettingsActivity.this, b.getProgress());
+                restyle();
+            }
+        });
+        look.addView(sb, Ui.lpm(Ui.MATCH, Ui.WRAP, -12, 6, -12, 0));
+        TextView th2 = Ui.text(this, "Лучше всего смотрится со свечением или своим фото на фоне.", 13, Th.text3);
+        th2.setPadding(0, Ui.dp(4), 0, 0);
+        look.addView(th2);
+
+        // плиток в ряд
+        LinearLayout gr = Ui.hbox(this);
+        gr.setPadding(0, Ui.dp(16), 0, 0);
+        gr.addView(Ui.text(this, "Плиток в ряд на главной", 15, Th.text, 600), Ui.lp(0, Ui.WRAP, 1));
+        int gc = Prefs.gridCols(this);
+        TextView two = Ui.chip(this, "2", gc != 3, () -> {
+            Prefs.gridCols(this, 2);
+            restyle();
+        });
+        TextView three = Ui.chip(this, "3", gc == 3, () -> {
+            Prefs.gridCols(this, 3);
+            restyle();
+        });
+        two.setMinWidth(Ui.dp(44));
+        two.setGravity(Gravity.CENTER);
+        three.setMinWidth(Ui.dp(44));
+        three.setGravity(Gravity.CENTER);
+        ((LinearLayout.LayoutParams) two.getLayoutParams()).bottomMargin = 0;
+        ((LinearLayout.LayoutParams) three.getLayoutParams()).bottomMargin = 0;
+        ((LinearLayout.LayoutParams) three.getLayoutParams()).rightMargin = 0;
+        gr.addView(two);
+        gr.addView(three);
+        look.addView(gr);
+
         // --- защита ---
         col.addView(Ui.label(this, "Защита"));
-        View bioRow = null;
+        java.util.List<View> sec = new java.util.ArrayList<>();
         if (Bio.available(this)) {
             IosSwitch sw = new IosSwitch(this, VaultStore.hasBio(this), on -> {
                 if (on) Bio.enable(this, () -> {
@@ -90,18 +216,37 @@ public class SettingsActivity extends BaseActivity {
                 else {
                     VaultStore.removeBio(this);
                     Ui.toast(this, "Вход по отпечатку выключен");
+                    build();
                 }
             });
-            bioRow = Ui.row(this, R.drawable.ic_fingerprint, "Вход по отпечатку", null, sw, null);
+            sec.add(Ui.row(this, R.drawable.ic_fingerprint, "Вход по отпечатку", null, sw, null));
+            if (Finger.available(this) && Bio.promptAvailable(this)) {
+                boolean fo = "finger".equals(Prefs.bioMode(this));
+                sec.add(Ui.row(this, R.drawable.ic_fingerprint, "Чем входить", fo ? "Только отпечаток" : "Отпечаток или лицо",
+                        Ui.chevron(this), () -> Sheet.menu(this, "Чем входить",
+                                new Sheet.Opt(fo ? R.drawable.ic_check : 0, "Только отпечаток пальца", () -> {
+                                    Prefs.bioMode(this, "finger");
+                                    build();
+                                }),
+                                new Sheet.Opt(!fo ? R.drawable.ic_check : 0, "Отпечаток или лицо (окно системы)", () -> {
+                                    Prefs.bioMode(this, "any");
+                                    build();
+                                }))));
+            }
         }
-        View lockRow = Ui.row(this, R.drawable.ic_clock, "Автоблокировка", lockName(Prefs.autoLock(this)), Ui.chevron(this), this::pickAutoLock);
-        View pinRow = Ui.row(this, R.drawable.ic_lock, "Сменить PIN", null, Ui.chevron(this), () ->
-                startActivity(new Intent(this, LockActivity.class).putExtra(LockActivity.MODE, "setpin").putExtra("fromSettings", true)));
-        View masterRow = Ui.row(this, R.drawable.ic_key, "Сменить мастер-пароль", null, Ui.chevron(this), this::changeMaster);
-        View clipRow = Ui.row(this, R.drawable.ic_copy, "Очищать буфер обмена", "через " + Prefs.clipSeconds(this) + " секунд",
-                Ui.chevron(this), this::pickClip);
-        col.addView(bioRow != null ? Ui.group(this, bioRow, lockRow, pinRow, masterRow, clipRow)
-                : Ui.group(this, lockRow, pinRow, masterRow, clipRow));
+        sec.add(Ui.row(this, R.drawable.ic_clock, "Автоблокировка", lockName(Prefs.autoLock(this)), Ui.chevron(this), this::pickAutoLock));
+        sec.add(Ui.row(this, R.drawable.ic_lock, "Сменить PIN", null, Ui.chevron(this), () ->
+                startActivity(new Intent(this, LockActivity.class).putExtra(LockActivity.MODE, "setpin").putExtra("fromSettings", true))));
+        sec.add(Ui.row(this, R.drawable.ic_key, "Сменить мастер-пароль", null, Ui.chevron(this), this::changeMaster));
+        sec.add(Ui.row(this, R.drawable.ic_copy, "Очищать буфер обмена", "через " + Prefs.clipSeconds(this) + " секунд",
+                Ui.chevron(this), this::pickClip));
+        IosSwitch shots = new IosSwitch(this, !Prefs.allowScreenshots(this), on -> {
+            Prefs.allowScreenshots(this, !on);
+            applySecure();
+            Ui.toast(this, on ? "Скриншоты SSKey запрещены" : "Скриншоты разрешены");
+        });
+        sec.add(Ui.row(this, R.drawable.ic_camera, "Запретить скриншоты", "и превью в списке приложений", shots, null));
+        col.addView(Ui.group(this, sec.toArray(new View[0])));
 
         // --- категории ---
         col.addView(Ui.label(this, "Категории на главной"));
@@ -182,8 +327,28 @@ public class SettingsActivity extends BaseActivity {
         sv.post(() -> sv.scrollTo(0, fy));
     }
 
+    /** Применить изменения оформления сразу (без перезапуска экрана). */
+    private void restyle() {
+        themeVersion++;
+        Th.load(this);
+        applyBackground();
+        build();
+        app.sskey.sys.QuickWidget.refresh(this);
+    }
+
+    private View switchLine(String label, IosSwitch sw) {
+        LinearLayout r = Ui.hbox(this);
+        r.setPadding(0, Ui.dp(10), 0, 0);
+        TextView t = Ui.text(this, label, 15, Th.text, 500);
+        r.addView(t, Ui.lp(0, Ui.WRAP, 1));
+        r.addView(sw);
+        return r;
+    }
+
     private View segBtn(String label, boolean on, Runnable r) {
         TextView t = Ui.text(this, label, 14, on ? Th.onAccent : Th.text, 600);
+        Ui.fit(t, 10);
+        t.setPadding(Ui.dp(4), 0, Ui.dp(4), 0);
         t.setGravity(Gravity.CENTER);
         Ui.bg(t, on ? Th.accent : 0, 12);
         t.setClickable(true);
@@ -232,7 +397,7 @@ public class SettingsActivity extends BaseActivity {
     private void changeMaster() {
         LinearLayout body = Ui.vbox(this);
         EditText cur = Ui.secretInput(this, "Текущий мастер-пароль");
-        EditText n1 = Ui.secretInput(this, "Новый (от 12 символов)");
+        EditText n1 = Ui.secretInput(this, "Новый (от 4 символов)");
         EditText n2 = Ui.secretInput(this, "Повтори новый");
         TextView err = Ui.text(this, "", 14, Th.danger);
         err.setPadding(Ui.dp(4), 0, 0, Ui.dp(10));
@@ -244,7 +409,7 @@ public class SettingsActivity extends BaseActivity {
         final TextView[] btn = new TextView[1];
         btn[0] = Ui.button(this, "Сменить", Ui.PRIMARY, () -> {
             if (SetupActivity.strength(n1.getText()) == 0) {
-                err.setText("Новый пароль слишком короткий");
+                err.setText("Новый пароль: минимум 4 символа");
                 return;
             }
             if (!n1.getText().toString().equals(n2.getText().toString())) {
@@ -341,6 +506,29 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_WALL && res == RESULT_OK && Session.unlocked()) {
+            java.util.List<Uri> u = Importer.uris(data);
+            if (u.isEmpty()) return;
+            Ui.toast(this, "Ставлю фон…");
+            Session.WORK.execute(() -> {
+                try {
+                    byte[][] img = Images.prepare(this, u.get(0));
+                    String id = Session.putBlob(this, img[0]);
+                    Crypto.wipe(img[0]);
+                    Crypto.wipe(img[1]);
+                    runOnUiThread(() -> {
+                        Prefs.wallpaper(this, id);
+                        Prefs.bg(this, "photo");
+                        if (Prefs.tileAlpha(this) == 0) Prefs.tileAlpha(this, 25);
+                        Session.collectGarbage(this);
+                        restyle();
+                    });
+                } catch (Exception e) {
+                    runOnUiThread(() -> Ui.toast(this, "Не получилось: " + e.getMessage()));
+                }
+            });
+            return;
+        }
         if (req == REQ_BACKUP && res == RESULT_OK && data != null && data.getData() != null && Session.unlocked()) {
             BackupUi.adopt(this, data.getData());
             Ui.toast(this, "Сохраняю копию…");

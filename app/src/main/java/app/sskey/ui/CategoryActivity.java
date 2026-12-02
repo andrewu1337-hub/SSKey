@@ -68,9 +68,19 @@ public class CategoryActivity extends BaseActivity {
         page.addView(sv, Ui.lp(Ui.MATCH, 0, 1));
         setBody(page);
 
-        TextView t = Ui.title(this, title());
-        t.setPadding(Ui.dp(2), Ui.dp(2), 0, Ui.dp(14));
-        list.addView(t);
+        LinearLayout head = Ui.hbox(this);
+        head.setPadding(Ui.dp(2), Ui.dp(2), 0, Ui.dp(14));
+        if (cat != null) {
+            int hc = Th.catColor(cat);
+            android.widget.FrameLayout hb = new android.widget.FrameLayout(this);
+            hb.setBackground(Ui.round(Th.soft(hc), 12));
+            hb.addView(Icons.view(this, cat.icon, hc, 22), Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
+            head.addView(hb, Ui.lp(Ui.dp(40), Ui.dp(40)));
+            head.addView(Ui.space(this, 0), Ui.lp(Ui.dp(12), 1));
+        }
+        TextView t = Ui.oneLine(Ui.title(this, title()));
+        head.addView(t, Ui.lp(0, Ui.WRAP, 1));
+        list.addView(head);
 
         List<Vault.Item> items = FAV.equals(catId) ? v.favorites() : RECENT.equals(catId) ? v.recent(30) : v.itemsIn(catId);
         if (items.isEmpty()) {
@@ -121,12 +131,13 @@ public class CategoryActivity extends BaseActivity {
         Vault.Category c = v.cat(it.cat);
 
         FrameLayout ib = new FrameLayout(this);
-        ib.setBackground(Ui.round(Th.surface2, 14));
+        int cc = Th.catColor(c);
+        ib.setBackground(Ui.round(Th.soft(cc), 14));
         String sub;
         View right = null;
         switch (it.kind) {
             case Vault.I_VEHICLE: {
-                ib.addView(Ui.icon(this, Icons.vehicle(it.get("vtype")), Th.text, 28), Ui.flp(Ui.dp(28), Ui.dp(28), Gravity.CENTER));
+                ib.addView(Ui.icon(this, Icons.vehicle(it.get("vtype")), cc, 28), Ui.flp(Ui.dp(28), Ui.dp(28), Gravity.CENTER));
                 sub = Icons.vehicleName(it.get("vtype"));
                 LinearLayout r = Ui.vbox(this);
                 r.setGravity(Gravity.END);
@@ -159,25 +170,25 @@ public class CategoryActivity extends BaseActivity {
                 break;
             }
             case Vault.I_CARD: {
-                ib.addView(Ui.icon(this, R.drawable.ic_card, Th.text, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
+                ib.addView(Ui.icon(this, R.drawable.ic_card, cc, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
                 sub = BankCardView.masked(it.get("number"));
                 break;
             }
             case Vault.I_FILE: {
                 Vault.Block f = it.first(Vault.B_FILE);
-                ib.addView(Ui.icon(this, R.drawable.ic_file, Th.text, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
+                ib.addView(Ui.icon(this, R.drawable.ic_file, cc, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
                 sub = f == null ? summary(it) : ext(f.name) + " · " + Ui.size(f.size);
                 break;
             }
             case Vault.I_NOTE: {
-                ib.addView(Ui.icon(this, R.drawable.ic_note, Th.text, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
+                ib.addView(Ui.icon(this, R.drawable.ic_note, cc, 24), Ui.flp(Ui.dp(24), Ui.dp(24), Gravity.CENTER));
                 Vault.Block n = it.first(Vault.B_NOTE);
                 List<String> lines = n == null ? new ArrayList<>() : RichText.lines(n.text);
                 sub = lines.isEmpty() ? Ui.date(it.updated, false) : lines.get(0);
                 break;
             }
             default: {
-                View icv = c == null ? Ui.icon(this, R.drawable.ic_folder, Th.text, 24) : Icons.view(this, c.icon, Th.text, 24);
+                View icv = c == null ? Ui.icon(this, R.drawable.ic_folder, cc, 24) : Icons.view(this, c.icon, cc, 24);
                 ib.addView(icv, Ui.flp(Ui.WRAP, Ui.WRAP, Gravity.CENTER));
                 sub = summary(it);
             }
@@ -215,7 +226,33 @@ public class CategoryActivity extends BaseActivity {
         row.setClickable(true);
         Ui.press(row);
         row.setOnClickListener(x -> ItemActivity.open(this, it));
+        row.setOnLongClickListener(x -> {
+            itemMenu(it);
+            return true;
+        });
         return row;
+    }
+
+    /** Меню записи по долгому нажатию: открыть, изменить, избранное, удалить. */
+    void itemMenu(Vault.Item it) {
+        Sheet.menu(this, it.title.isEmpty() ? "Запись" : it.title,
+                new Sheet.Opt(R.drawable.ic_open, "Открыть", () -> ItemActivity.open(this, it)),
+                new Sheet.Opt(R.drawable.ic_edit, "Изменить", () ->
+                        startActivity(new Intent(this, ItemActivity.class).putExtra("item", it.id).putExtra("edit", true))),
+                new Sheet.Opt(it.fav ? R.drawable.ic_star_fill : R.drawable.ic_star, it.fav ? "Убрать из избранного" : "В избранное", () -> {
+                    it.fav = !it.fav;
+                    Session.save(this);
+                    build();
+                }),
+                new Sheet.Opt(R.drawable.ic_trash, "Удалить", true, () -> Sheet.confirm(this,
+                        "Удалить «" + (it.title.isEmpty() ? "запись" : it.title) + "»?",
+                        "Все заметки, фото и файлы в ней будут удалены. Это нельзя отменить.", "Удалить", true, () -> {
+                            Session.vault().items.remove(it);
+                            Session.save(this);
+                            Session.collectGarbage(this);
+                            build();
+                            Ui.toast(this, "Удалено");
+                        })));
     }
 
     static String ext(String name) {
@@ -257,6 +294,10 @@ public class CategoryActivity extends BaseActivity {
             cv.setClickable(true);
             Ui.press(cv);
             cv.setOnClickListener(x -> ItemActivity.open(this, it));
+            cv.setOnLongClickListener(x -> {
+                itemMenu(it);
+                return true;
+            });
             cv.setTranslationY(Ui.dp(30));
             cv.setAlpha(0f);
             cv.animate().translationY(0).alpha(1f).setStartDelay(50L * i).setDuration(300).start();
@@ -290,13 +331,17 @@ public class CategoryActivity extends BaseActivity {
             if (!sub.isEmpty()) tx.addView(Ui.oneLine(Ui.text(this, sub, 13, Th.text2)));
             tl.addView(tx, Ui.lp(0, Ui.WRAP, 1));
             if (!it.get("cc").isEmpty()) tl.addView(Ui.text(this, Icons.flag(it.get("cc")), 20, Th.text));
-            tl.addView(Ui.iconBtn(this, R.drawable.ic_more, Th.text2, () -> ItemActivity.open(this, it)));
+            tl.addView(Ui.iconBtn(this, R.drawable.ic_more, Th.text2, () -> itemMenu(it)));
             card.addView(tl);
             img.setClickable(true);
             Ui.press(img);
             img.setOnClickListener(x -> {
                 if (d != null && d.blob != null) DocViewerActivity.open(this, it, d);
                 else ItemActivity.open(this, it);
+            });
+            img.setOnLongClickListener(x -> {
+                itemMenu(it);
+                return true;
             });
             list.addView(card, Ui.lpm(Ui.MATCH, Ui.WRAP, 0, 0, 0, 20));
             Ui.fadeIn(card, 40L * i++);
@@ -329,6 +374,10 @@ public class CategoryActivity extends BaseActivity {
             row.addView(cell, p);
             cell.setClickable(true);
             cell.setOnClickListener(x -> ItemActivity.open(this, it));
+            cell.setOnLongClickListener(x -> {
+                itemMenu(it);
+                return true;
+            });
         }
     }
 

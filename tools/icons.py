@@ -73,7 +73,6 @@ I = {
  "globe": circ(12,12,8.5) + " M3.5,12h17 M12,3.5c2.3,2.3 3.5,5.2 3.5,8.5s-1.2,6.2 -3.5,8.5c-2.3,-2.3 -3.5,-5.2 -3.5,-8.5s1.2,-6.2 3.5,-8.5z",
  "book": "M5,4.5h11a2,2 0 0,1 2,2V20H7a2,2 0 0,1 -2,-2z M5,18a2,2 0 0,1 2,-2h11",
  "tag": "M3.5,12.5V4.5a1,1 0 0,1 1,-1h8l8,8 -9,9z",
- "leaf": "M5,19C5,10.5 10.5,5 19.5,4.5C19,13.5 13.5,19 5,19z M5,19L14,10",
 }
 
 HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n'

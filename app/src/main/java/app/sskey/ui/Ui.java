@@ -74,6 +74,14 @@ public final class Ui {
         return t;
     }
 
+    /** Текст сам уменьшается, если не помещается (крупный шрифт в настройках телефона). */
+    public static TextView fit(TextView t, int minSp) {
+        t.setSingleLine(true);
+        t.setAutoSizeTextTypeUniformWithConfiguration(minSp, Math.max(minSp + 1, Math.round(t.getTextSize()
+                / t.getResources().getDisplayMetrics().scaledDensity)), 1, TypedValue.COMPLEX_UNIT_SP);
+        return t;
+    }
+
     public static TextView oneLine(TextView t) {
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
@@ -245,6 +253,9 @@ public final class Ui {
 
     public static TextView chip(Context c, String label, boolean selected, Runnable r) {
         TextView t = text(c, label, 14, selected ? Th.onAccent : Th.text, 500);
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setMaxWidth(c.getResources().getDisplayMetrics().widthPixels - dp(72));
         t.setPadding(dp(14), dp(8), dp(14), dp(8));
         bg(t, selected ? Th.accent : Th.surface2, 100);
         t.setClickable(true);

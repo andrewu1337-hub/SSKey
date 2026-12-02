@@ -52,6 +52,11 @@ public class DocViewerActivity extends BaseActivity {
     private boolean barsVisible = true;
 
     @Override
+    protected boolean useBackground() {
+        return false;
+    }
+
+    @Override
     protected void applyInsets(int l, int t, int r, int b) {
         root.setPadding(0, 0, 0, 0);
         if (topBar != null) topBar.setPadding(Ui.dp(8) + l, Ui.dp(6) + t, Ui.dp(8) + r, Ui.dp(6));
@@ -61,7 +66,7 @@ public class DocViewerActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        root.setBackgroundColor(0xFF000000);
+        frame.setBackgroundColor(0xFF000000);
         isDoc = getIntent().getBooleanExtra("doc", false);
         if (isDoc) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -106,10 +111,22 @@ public class DocViewerActivity extends BaseActivity {
         topBar.addView(t, Ui.lp(0, Ui.WRAP, 1));
         String itemId = getIntent().getStringExtra("item");
         if (itemId != null) {
-            topBar.addView(Ui.iconBtn(this, R.drawable.ic_edit, 0xFFFFFFFF, () -> {
+            topBar.addView(Ui.iconBtn(this, R.drawable.ic_more, 0xFFFFFFFF, () -> {
                 Vault.Item it = Session.vault() == null ? null : Session.vault().item(itemId);
-                if (it != null) ItemActivity.open(this, it);
-                finish();
+                if (it == null) return;
+                Sheet.menu(this, it.title,
+                        new Sheet.Opt(R.drawable.ic_edit, "Изменить", () -> {
+                            ItemActivity.open(this, it);
+                            finish();
+                        }),
+                        new Sheet.Opt(R.drawable.ic_trash, "Удалить документ", true, () -> Sheet.confirm(this,
+                                "Удалить «" + it.title + "»?", "Фото и все данные документа будут удалены. Это нельзя отменить.",
+                                "Удалить", true, () -> {
+                                    Session.vault().items.remove(it);
+                                    Session.save(this);
+                                    Session.collectGarbage(this);
+                                    close();
+                                })));
             }));
         } else topBar.addView(Ui.space(this, 0), Ui.lp(Ui.dp(44), Ui.dp(44)));
         all.addView(topBar, Ui.flp(Ui.MATCH, Ui.WRAP, Gravity.TOP));
@@ -175,7 +192,7 @@ public class DocViewerActivity extends BaseActivity {
         p.setPadding(Ui.dp(16), Ui.dp(12), Ui.dp(18), Ui.dp(12));
         Ui.bg(p, 0x33FFFFFF, 100);
         p.addView(Ui.icon(this, icon, 0xFFFFFFFF, 20));
-        TextView t = Ui.text(this, label, 15, 0xFFFFFFFF, 600);
+        TextView t = Ui.oneLine(Ui.text(this, label, 15, 0xFFFFFFFF, 600));
         t.setPadding(Ui.dp(8), 0, 0, 0);
         p.addView(t);
         p.setClickable(true);

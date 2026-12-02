@@ -4,6 +4,8 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import app.sskey.Prefs;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -117,6 +119,8 @@ public final class Session {
             if (vault == null) return;
             used = vault.allBlobIds();
         }
+        String wall = Prefs.wallpaper(app);
+        if (wall != null) used.add(wall);
         IO.execute(() -> {
             for (String id : VaultStore.blobIds(app)) if (!used.contains(id)) VaultStore.deleteBlob(app, id);
         });

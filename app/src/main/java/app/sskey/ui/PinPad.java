@@ -89,6 +89,8 @@ public class PinPad extends LinearLayout {
         FrameLayout f = new FrameLayout(c);
         TextView t = Ui.text(c, d, 30, Th.text, 400);
         t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);
+        t.setAutoSizeTextTypeUniformWithConfiguration(16, 30, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         f.addView(t, Ui.flp(Ui.MATCH, Ui.MATCH, Gravity.CENTER));
         Ui.bg(f, Th.surface2, 39);
         f.setClickable(true);
