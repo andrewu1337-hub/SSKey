@@ -209,7 +209,7 @@ final class Demo {
         Vault.Item polis = item(v, ins.id, "demo_ins", Vault.I_GENERIC, "Страховка Fiat Ducato", t++);
         polis.blocks.add(note("Полис: DEMO-12345\nТелефон помощи: +31 00 000 0000"));
         Vault.Block f = new Vault.Block(Vault.B_FILE);
-        byte[] txt = "Демо-полис SSKey".getBytes("UTF-8");
+        byte[] txt = "Демо-полис SSAFE".getBytes("UTF-8");
         f.blob = Session.putBlob(c, txt);
         f.name = "polis.pdf";
         f.mime = "application/pdf";

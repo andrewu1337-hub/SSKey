@@ -48,7 +48,7 @@ public final class Bio {
 
     private static BiometricPrompt prompt(Activity a, String sub) {
         return new BiometricPrompt.Builder(a)
-                .setTitle("SSKey")
+                .setTitle("SSAFE")
                 .setSubtitle(sub)
                 .setNegativeButton("Отмена", a.getMainExecutor(), (d, w) -> {})
                 .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)

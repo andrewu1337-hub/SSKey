@@ -243,7 +243,7 @@ public class SettingsActivity extends BaseActivity {
         IosSwitch shots = new IosSwitch(this, !Prefs.allowScreenshots(this), on -> {
             Prefs.allowScreenshots(this, !on);
             applySecure();
-            Ui.toast(this, on ? "Скриншоты SSKey запрещены" : "Скриншоты разрешены");
+            Ui.toast(this, on ? "Скриншоты SSAFE запрещены" : "Скриншоты разрешены");
         });
         sec.add(Ui.row(this, R.drawable.ic_camera, "Запретить скриншоты", "и превью в списке приложений", shots, null));
         col.addView(Ui.group(this, sec.toArray(new View[0])));
@@ -318,7 +318,7 @@ public class SettingsActivity extends BaseActivity {
 
         // --- о приложении ---
         col.addView(Ui.label(this, "О приложении"));
-        View ver = Ui.row(this, R.drawable.ic_leaf, "SSKey", "Версия " + BuildConfig.VERSION_NAME, null, null);
+        View ver = Ui.row(this, R.drawable.ic_shield, "SSAFE", "Версия " + BuildConfig.VERSION_NAME, null, null);
         View upd = Ui.row(this, R.drawable.ic_download, "Скачать новую версию", "страница сборок на GitHub", Ui.chevron(this), () -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/andrewu1337-hub/SSKey/releases/latest")));
@@ -486,7 +486,7 @@ public class SettingsActivity extends BaseActivity {
                 {"Мастер-пароль", "Ключ получается из пароля через Argon2id (64 МБ памяти). Подбирать пароль очень дорого даже на мощных компьютерах."},
                 {"PIN и отпечаток", "Работают только на этом телефоне: ключ спрятан в защищённом чипе (Keystore). После 5 неверных PIN нужен мастер-пароль."},
                 {"Google Диск", "На Диск уходит уже зашифрованный файл. У приложения нет доступа в интернет вообще."},
-                {"Скриншоты", "Экраны SSKey нельзя заснять, и они не видны в списке открытых приложений."},
+                {"Скриншоты", "Экраны SSAFE нельзя заснять, и они не видны в списке открытых приложений."},
                 {"Буфер обмена", "Скопированные пароли помечаются как секретные и стираются автоматически."}};
         for (String[] p : pts) {
             TextView t = Ui.text(this, p[0], 16, Th.text, 600);
@@ -501,7 +501,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void wipe() {
-        Sheet.confirm(this, "Удалить всё?", "Все данные SSKey на этом телефоне будут стёрты. Копия на Google Диске останется. "
+        Sheet.confirm(this, "Удалить всё?", "Все данные SSAFE на этом телефоне будут стёрты. Копия на Google Диске останется. "
                 + "Без копии данные не вернуть.", "Удалить навсегда", true, () -> {
             LinearLayout body = Ui.vbox(this);
             EditText e = Ui.input(this, "Напиши УДАЛИТЬ", null);

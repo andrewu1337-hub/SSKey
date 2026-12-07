@@ -190,9 +190,9 @@ public final class Backup {
         try {
             in.readFully(magic);
         } catch (EOFException e) {
-            throw new BadFile("Это не файл копии SSKey");
+            throw new BadFile("Это не файл копии SSAFE");
         }
-        if (!Crypto.equal(magic, MAGIC)) throw new BadFile("Это не файл копии SSKey");
+        if (!Crypto.equal(magic, MAGIC)) throw new BadFile("Это не файл копии SSAFE");
         int hl = in.readInt();
         if (hl <= 0 || hl > 65536) throw new BadFile("Файл копии повреждён");
         byte[] hb = new byte[hl];

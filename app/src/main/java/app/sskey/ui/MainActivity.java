@@ -130,9 +130,9 @@ public class MainActivity extends BaseActivity {
         LinearLayout st = Ui.hbox(this);
         st.setPadding(Ui.dp(2), Ui.dp(4), 0, Ui.dp(6));
         android.widget.ImageView lg = new android.widget.ImageView(this);
-        lg.setImageResource(R.drawable.logo_leaf);
+        lg.setImageResource(R.drawable.logo_shield);
         st.addView(lg, Ui.lp(Ui.dp(18), Ui.dp(18)));
-        TextView status = Ui.oneLine(Ui.text(this, "SSKey · " + statusLine(v), 14, Th.text2));
+        TextView status = Ui.oneLine(Ui.text(this, "SSAFE · " + statusLine(v), 14, Th.text2));
         status.setPadding(Ui.dp(8), 0, 0, 0);
         st.addView(status, Ui.lp(0, Ui.WRAP, 1));
         col.addView(st);
@@ -460,9 +460,9 @@ public class MainActivity extends BaseActivity {
         LinearLayout head = Ui.hbox(this);
         head.setPadding(Ui.dp(6), Ui.dp(8), 0, Ui.dp(16));
         android.widget.ImageView logo = new android.widget.ImageView(this);
-        logo.setImageResource(R.drawable.logo_leaf);
+        logo.setImageResource(R.drawable.logo_shield);
         head.addView(logo, Ui.lp(Ui.dp(34), Ui.dp(34)));
-        TextView ht = Ui.text(this, "SSKey", 20, Th.text, 700);
+        TextView ht = Ui.text(this, "SSAFE", 20, Th.text, 700);
         ht.setPadding(Ui.dp(12), 0, 0, 0);
         head.addView(ht);
         col.addView(head);

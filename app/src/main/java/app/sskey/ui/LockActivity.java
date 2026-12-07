@@ -66,9 +66,9 @@ public class LockActivity extends BaseActivity {
         setBody(sv);
 
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.logo_leaf);
+        logo.setImageResource(R.drawable.logo_shield);
         box.addView(logo, Ui.lp(Ui.dp(64), Ui.dp(64)));
-        TextView t = Ui.text(this, "SSKey", 26, Th.text, 700);
+        TextView t = Ui.text(this, "SSAFE", 26, Th.text, 700);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, Ui.dp(14), 0, Ui.dp(4));
         box.addView(t);

@@ -81,7 +81,7 @@ public class SetupActivity extends BaseActivity {
 
     private void head(String title, String text) {
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.logo_leaf);
+        logo.setImageResource(R.drawable.logo_shield);
         box.addView(logo, Ui.lp(Ui.dp(56), Ui.dp(56)));
         TextView t = Ui.title(this, title);
         t.setPadding(0, Ui.dp(22), 0, Ui.dp(10));
@@ -98,7 +98,7 @@ public class SetupActivity extends BaseActivity {
 
     private void welcome() {
         page();
-        head("SSKey", "Пароли, документы, карты и файлы под надёжным замком. Всё шифруется прямо на телефоне — "
+        head("SSAFE", "Пароли, документы, карты и файлы под надёжным замком. Всё шифруется прямо на телефоне — "
                 + "даже копия на Google Диске без твоего мастер-пароля бесполезна.");
         box.addView(Ui.grow(this), Ui.lp(1, 0, 1));
         box.addView(Ui.button(this, "Создать хранилище", Ui.PRIMARY, this::stepMaster));
@@ -248,7 +248,7 @@ public class SetupActivity extends BaseActivity {
         TextView t = Ui.title(this, "Вход по отпечатку");
         t.setPadding(0, Ui.dp(22), 0, Ui.dp(10));
         box.addView(t);
-        TextView s = Ui.text(this, "Открывать SSKey пальцем. Если отпечатки на телефоне поменяются, вход по пальцу "
+        TextView s = Ui.text(this, "Открывать SSAFE пальцем. Если отпечатки на телефоне поменяются, вход по пальцу "
                 + "сам отключится — останутся PIN и мастер-пароль.", 16, Th.text2);
         s.setLineSpacing(0, 1.2f);
         box.addView(s);
@@ -272,7 +272,7 @@ public class SetupActivity extends BaseActivity {
         TextView t = Ui.title(this, "Копия на Google Диск");
         t.setPadding(0, Ui.dp(22), 0, Ui.dp(10));
         box.addView(t);
-        TextView s = Ui.text(this, "SSKey сам сохраняет зашифрованную копию после каждого изменения. "
+        TextView s = Ui.text(this, "SSAFE сам сохраняет зашифрованную копию после каждого изменения. "
                 + "В следующем окне выбери «Google Диск» и папку.\n\nПриложению не нужен интернет — "
                 + "файл отправляет само приложение Google Диска.", 16, Th.text2);
         s.setLineSpacing(0, 1.2f);
