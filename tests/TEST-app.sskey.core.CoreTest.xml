@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.sskey.core.CoreTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T13:00:39.950Z" hostname="runnervm5g69j" time="6.216">
+  <properties/>
+  <testcase name="argon2idRfc9106Vector" classname="app.sskey.core.CoreTest" time="0.73"/>
+  <testcase name="sealOpenAndTamper" classname="app.sskey.core.CoreTest" time="0.068"/>
+  <testcase name="blobIdsAreValidated" classname="app.sskey.core.CoreTest" time="0.002"/>
+  <testcase name="vaultJsonRoundTrip" classname="app.sskey.core.CoreTest" time="0.009"/>
+  <testcase name="vaultBackupRoundTrip" classname="app.sskey.core.CoreTest" time="5.4"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

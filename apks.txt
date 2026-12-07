@@ -1,0 +1,14 @@
+app/build/outputs/apk/debug/:
+total 14824
+drwxr-xr-x 2 runner runner     4096 Dec  7 13:01 .
+drwxr-xr-x 4 runner runner     4096 Dec  7 13:02 ..
+-rw-r--r-- 1 runner runner 15167087 Dec  7 13:01 app-debug.apk
+-rw-r--r-- 1 runner runner      403 Dec  7 13:01 output-metadata.json
+
+app/build/outputs/apk/release/:
+total 2768
+drwxr-xr-x 3 runner runner    4096 Dec  7 13:02 .
+drwxr-xr-x 4 runner runner    4096 Dec  7 13:02 ..
+-rw-r--r-- 1 runner runner 2814398 Dec  7 13:02 app-release.apk
+drwxr-xr-x 4 runner runner    4096 Dec  7 13:02 baselineProfiles
+-rw-r--r-- 1 runner runner     701 Dec  7 13:02 output-metadata.json
